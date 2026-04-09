@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokeBattle Neon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;-webkit-font-smoothing:antialiased}
+body{
+  min-height:100dvh;font-family:'Exo 2',sans-serif;
+  background:#050810;color:#e0e8ff;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;user-select:none;
+}
+button{cursor:pointer;background:none;border:none;font:inherit;color:inherit}
+:root{
+  --c:  #00f5ff;
+  --p:  #ff007f;
+  --g:  #00ff88;
+  --y:  #ffe600;
+  --pu: #bf00ff;
+  --r:  #ff2244;
+  --bg: #050810;
+  --s1: #0a0f1e;
+  --s2: #0f1628;
+  --b:  rgba(0,245,255,0.18);
+  --bh: rgba(0,245,255,0.6);
+  --tx: #e0e8ff;
+  --tm: #6880a8;
+  --tf: #38486a;
+  --rr: 8px;
+  --rl: 14px;
+  --gc: 0 0 8px var(--c),0 0 20px rgba(0,245,255,0.4);
+  --gp: 0 0 8px var(--p),0 0 20px rgba(255,0,127,0.4);
+  --gg: 0 0 8px var(--g),0 0 20px rgba(0,255,136,0.4);
+  --gy: 0 0 8px var(--y),0 0 20px rgba(255,230,0,0.4);
+  --t:  180ms cubic-bezier(0.16,1,0.3,1);
+}
+/* scanlines */
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 4px);pointer-events:none;z-index:9999}
+/* container */
+#gc{
+  position:relative;width:min(1100px,100vw);height:min(820px,100dvh);
+  overflow:hidden;border:1px solid var(--bh);border-radius:var(--rl);
+  box-shadow:var(--gc),inset 0 0 60px rgba(0,10,30,0.9);background:var(--bg);
+}
+#gc::before,#gc::after{content:'';position:absolute;width:20px;height:20px;z-index:200;pointer-events:none}
+#gc::before{top:0;left:0;border-top:2px solid var(--c);border-left:2px solid var(--c);border-radius:var(--rl) 0 0 0}
+#gc::after{bottom:0;right:0;border-bottom:2px solid var(--c);border-right:2px solid var(--c);border-radius:0 0 var(--rl) 0}
+/* screens */
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .35s ease,transform .35s ease;padding:18px;overflow-y:auto}
+.scr.hide{opacity:0;pointer-events:none;transform:scale(0.96)}
+
+/* ── TITLE ── */
+#ts{background:radial-gradient(ellipse at 50% 20%,rgba(0,245,255,0.08),transparent 55%),radial-gradient(ellipse at 80% 80%,rgba(191,0,255,0.08),transparent 50%),var(--bg);gap:16px}
+.logo-main{font-family:'Orbitron',monospace;font-weight:900;font-size:clamp(1.8rem,7vw,2.6rem);color:var(--c);text-shadow:var(--gc);letter-spacing:.06em;animation:lpulse 2.5s ease-in-out infinite;line-height:1;text-align:center}
+.logo-sub{font-family:'Orbitron',monospace;font-size:.78rem;color:var(--p);text-shadow:var(--gp);letter-spacing:.25em;margin-top:5px;text-align:center}
+@keyframes lpulse{0%,100%{text-shadow:var(--gc)}50%{text-shadow:0 0 16px var(--c),0 0 40px rgba(0,245,255,.6),0 0 80px rgba(0,245,255,.2)}}
+.nline{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--c),var(--pu),transparent);box-shadow:0 0 6px var(--c)}
+.slbl{font-family:'Orbitron',monospace;font-size:.96rem;color:var(--tm);letter-spacing:.15em;text-transform:uppercase}
+/* starter grid */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;max-width:400px}
+.pcard{background:var(--s1);border:1px solid var(--b);border-radius:var(--rr);padding:9px 7px;text-align:center;cursor:pointer;transition:all var(--t);position:relative;overflow:hidden}
+.pcard:hover{border-color:rgba(0,245,255,.5);transform:translateY(-3px);box-shadow:0 0 12px rgba(0,245,255,.2)}
+.pcard.sel{border-color:var(--c);background:rgba(0,245,255,.08);box-shadow:var(--gc)}
+.pcard.sel::before{content:'checkmark';font-size:0;position:absolute;top:4px;right:6px;width:10px;height:10px;background:var(--g);clip-path:polygon(14% 44%,0 65%,50% 100%,100% 16%,80% 0%,43% 62%);box-shadow:0 0 4px var(--g)}
+.pe{font-size:2.1rem;display:block;margin-bottom:3px;filter:drop-shadow(0 0 6px rgba(255,255,255,.3))}
+.pn{font-family:'Orbitron',monospace;font-size:.68rem;color:var(--tx);line-height:1.4;letter-spacing:.05em}
+.pt{display:inline-block;font-size:.86rem;padding:2px 5px;border-radius:3px;margin-top:3px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.t-fire{background:rgba(255,100,20,.2);color:#ff6414;border:1px solid #ff6414}
+.t-water{background:rgba(0,150,255,.2);color:#0096ff;border:1px solid #0096ff}
+.t-grass{background:rgba(0,200,80,.2);color:#00c850;border:1px solid #00c850}
+.t-electric{background:rgba(255,220,0,.2);color:#ffdc00;border:1px solid #ffdc00}
+.t-psychic{background:rgba(200,0,180,.2);color:#e000c8;border:1px solid #e000c8}
+.t-rock{background:rgba(180,140,40,.2);color:#b48c28;border:1px solid #b48c28}
+.t-normal{background:rgba(140,140,140,.15);color:#aaa;border:1px solid #888}
+.t-ghost{background:rgba(120,60,200,.2);color:#9040e0;border:1px solid #9040e0}
+/* nav btns row */
+.ts-nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* primary btn */
+.btnp{font-family:'Orbitron',monospace;font-size:.84rem;letter-spacing:.1em;padding:11px 24px;background:transparent;color:var(--c);border:1px solid var(--c);border-radius:var(--rr);cursor:pointer;transition:all var(--t);text-transform:uppercase;box-shadow:var(--gc)}
+.btnp:hover{background:rgba(0,245,255,.1);box-shadow:0 0 16px var(--c),0 0 40px rgba(0,245,255,.3);transform:translateY(-2px)}
+.btnp:active{transform:translateY(0)}
+.btnp:disabled{opacity:.3;cursor:not-allowed;transform:none;box-shadow:none}
+.btnp.pink{color:var(--p);border-color:var(--p);box-shadow:var(--gp)}
+.btnp.pink:hover{background:rgba(255,0,127,.1);box-shadow:0 0 16px var(--p),0 0 40px rgba(255,0,127,.3)}
+.hint{font-size:.80rem;color:var(--tf);text-align:center;letter-spacing:.05em}
+
+/* ── HELP SCREEN ── */
+#hs{background:radial-gradient(ellipse at 50% 10%,rgba(191,0,255,.1),transparent 50%),var(--bg);gap:14px;justify-content:flex-start;padding-top:24px;overflow-y:auto}
+.hs-title{font-family:'Orbitron',monospace;font-size:clamp(.95rem,3vw,1.3rem);color:var(--c);text-shadow:var(--gc);letter-spacing:.08em;text-align:center}
+.hs-section{width:100%;max-width:480px;background:var(--s1);border:1px solid var(--b);border-radius:var(--rr);padding:12px 14px}
+.hs-section h3{font-family:'Orbitron',monospace;font-size:.74rem;color:var(--p);letter-spacing:.1em;margin-bottom:8px;text-shadow:var(--gp)}
+.hs-section p,.hs-section li{font-size:.96rem;color:var(--tm);line-height:1.7;margin-bottom:4px}
+.hs-section ul{list-style:none;padding:0}
+.hs-section li::before{content:'▸ ';color:var(--c)}
+.hs-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:480px}
+.tc-table{width:100%;border-collapse:collapse}
+.tc-table th,.tc-table td{font-size:.80rem;padding:3px 6px;border:1px solid var(--b);text-align:center}
+.tc-table th{color:var(--c);font-family:'Orbitron',monospace;font-size:.66rem;letter-spacing:.06em}
+.eff-2x{color:var(--g);font-weight:700}.eff-05{color:var(--r)}.eff-0{color:var(--tm)}
+
+/* ── INTRO ── */
+#is{background:radial-gradient(ellipse at 50% 30%,rgba(191,0,255,.1),transparent 55%),var(--bg);gap:22px}
+.tr-spr{font-size:4.2rem;animation:fl 2.5s ease-in-out infinite;filter:drop-shadow(0 0 12px rgba(191,0,255,.6))}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#intro-msg{font-family:'Orbitron',monospace;font-size:clamp(.72rem,2.5vw,.9rem);color:var(--tx);line-height:2.2;text-align:center;max-width:38ch;text-shadow:0 0 8px rgba(191,0,255,.5);min-height:60px}
+.intro-progress{display:flex;gap:6px;justify-content:center}
+.ip-dot{width:8px;height:8px;border-radius:50%;background:var(--b);border:1px solid var(--c);transition:background .3s}
+.ip-dot.active{background:var(--c);box-shadow:0 0 6px var(--c)}
+
+/* ── BATTLE ── */
+#bs{padding:0;justify-content:flex-start;background:radial-gradient(ellipse at 30% 30%,rgba(0,245,255,.04),transparent 50%),radial-gradient(ellipse at 70% 60%,rgba(191,0,255,.04),transparent 50%),linear-gradient(180deg,#08122a 0%,#0a1820 40%,#061410 100%)}
+.bfield{width:100%;position:relative;height:260px;flex-shrink:0;overflow:hidden}
+.bfield::after{content:'';position:absolute;bottom:0;left:-10%;right:-10%;height:68px;background:linear-gradient(180deg,transparent,rgba(0,245,255,.04) 40%,rgba(0,245,255,.08));border-top:1px solid rgba(0,245,255,.15);border-radius:50% 50% 0 0/20px 20px 0 0}
+.bfield::before{content:'';position:absolute;bottom:0;left:0;right:0;height:68px;background:repeating-linear-gradient(90deg,rgba(0,245,255,.04) 0,rgba(0,245,255,.04) 1px,transparent 1px,transparent 40px),repeating-linear-gradient(0deg,rgba(0,245,255,.03) 0,rgba(0,245,255,.03) 1px,transparent 1px,transparent 20px);z-index:1}
+.plat{position:absolute;border-radius:50%;z-index:2}
+.plat-e{width:108px;height:17px;top:66px;right:52px;background:radial-gradient(ellipse,rgba(0,245,255,.15),transparent);border:1px solid rgba(0,245,255,.2);box-shadow:0 0 10px rgba(0,245,255,.1)}
+.plat-p{width:128px;height:21px;bottom:84px;left:32px;background:radial-gradient(ellipse,rgba(255,0,127,.15),transparent);border:1px solid rgba(255,0,127,.2);box-shadow:0 0 10px rgba(255,0,127,.1)}
+.bmon{position:absolute;z-index:3;text-align:center;transition:transform .3s ease}
+.bmon .spr{font-size:4.6rem;display:block;filter:drop-shadow(0 0 10px rgba(255,255,255,.2));transition:all var(--t);line-height:1}
+.bmon.enemy{top:6px;right:42px;animation:fl 3s ease-in-out infinite}
+.bmon.player{bottom:74px;left:16px}
+.bmon.shake{animation:shk .4s ease-out!important}
+.bmon.faint{animation:fnt .7s ease-out forwards!important}
+.bmon.atkp{animation:ap .4s ease-out!important}
+.bmon.atke{animation:ae .4s ease-out!important}
+.bmon.wildin{animation:wi .5s cubic-bezier(.34,1.56,.64,1) forwards}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes fnt{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(32px) rotate(-25deg);opacity:0}}
+@keyframes ap{0%{transform:translateX(0)}50%{transform:translateX(52px)}100%{transform:translateX(0)}}
+@keyframes ae{0%{transform:translateX(0)}50%{transform:translateX(-52px)}100%{transform:translateX(0)}}
+@keyframes wi{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+/* HUDs */
+.hud{position:absolute;z-index:4;background:rgba(5,8,20,.88);border:1px solid var(--b);border-radius:var(--rr);padding:9px 13px;min-width:168px;backdrop-filter:blur(6px)}
+.hud-e{top:7px;left:10px;border-color:rgba(0,245,255,.3);box-shadow:0 0 8px rgba(0,245,255,.1)}
+.hud-p{bottom:86px;right:10px;border-color:rgba(255,0,127,.3);box-shadow:0 0 8px rgba(255,0,127,.1)}
+.hud-name{font-family:'Orbitron',monospace;font-size:.74rem;letter-spacing:.05em;color:var(--tx);margin-bottom:3px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.hud-lv{font-size:.68rem;color:var(--tm)}
+.barlbl{font-size:.68rem;color:var(--tm);margin-bottom:2px;letter-spacing:.1em}
+.bwrap{width:140px;height:7px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;transition:width .5s ease,background .5s ease}
+.bfill.hi{background:var(--g);box-shadow:0 0 5px var(--g)}
+.bfill.mid{background:var(--y);box-shadow:0 0 5px var(--y)}
+.bfill.lo{background:var(--r);box-shadow:0 0 5px var(--r);animation:hplo .7s ease-in-out infinite}
+@keyframes hplo{0%,100%{opacity:1}50%{opacity:.45}}
+.hnums{font-size:.68rem;color:var(--tm);margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.xwrap{width:140px;height:3px;background:rgba(255,255,255,.06);border-radius:2px;margin-top:4px;overflow:hidden}
+.xfill{height:100%;background:var(--c);border-radius:2px;transition:width .8s ease;box-shadow:0 0 4px var(--c)}
+.sbadge{display:inline-block;font-size:.60rem;padding:1px 5px;border-radius:3px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-top:2px}
+.s-PSN{background:rgba(170,60,200,.3);color:#cc55ff;border:1px solid #9040c0}
+.s-BRN{background:rgba(255,80,30,.3);color:#ff7744;border:1px solid #ff5020}
+.s-PAR{background:rgba(240,180,0,.3);color:#ffcc00;border:1px solid #ddaa00}
+.s-SLP{background:rgba(80,110,200,.3);color:#88aaff;border:1px solid #5578cc}
+.s-FRZ{background:rgba(80,220,255,.3);color:#66eeff;border:1px solid #44ccee}
+.s-CNF{background:rgba(255,100,0,.25);color:#ffaa44;border:1px solid #ff8800}
+/* battle UI */
+.bui{width:100%;background:rgba(5,8,20,.95);border-top:1px solid rgba(0,245,255,.2);padding:11px 15px;flex-shrink:0;position:relative}
+.bui::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--c),var(--pu),transparent)}
+#msg{font-family:'Orbitron',monospace;font-size:clamp(.72rem,2.5vw,.88rem);color:var(--tx);line-height:1.9;min-height:42px;margin-bottom:9px;letter-spacing:.04em}
+.arow{display:flex;gap:7px;justify-content:flex-end}
+.ab{font-family:'Orbitron',monospace;font-size:.68rem;letter-spacing:.07em;padding:8px 13px;border-radius:var(--rr);border:1px solid;cursor:pointer;transition:all var(--t);text-transform:uppercase}
+.ab-fight{border-color:var(--p);color:var(--p);background:rgba(255,0,127,.07)}
+.ab-fight:hover{background:rgba(255,0,127,.18);box-shadow:var(--gp)}
+.ab-bag{border-color:var(--c);color:var(--c);background:rgba(0,245,255,.06)}
+.ab-bag:hover{background:rgba(0,245,255,.14);box-shadow:var(--gc)}
+.ab-run{border-color:var(--tf);color:var(--tm);background:rgba(100,120,160,.06)}
+.ab-run:hover{background:rgba(100,120,160,.14);border-color:var(--tm)}
+.ab:disabled{opacity:.3;cursor:not-allowed}
+/* move grid */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+.mbtn{background:var(--s1);border:1px solid var(--b);border-radius:var(--rr);padding:8px 11px;text-align:left;cursor:pointer;transition:all var(--t);display:flex;flex-direction:column;gap:3px}
+.mbtn:hover:not(:disabled){border-color:var(--p);background:rgba(255,0,127,.07);box-shadow:0 0 8px rgba(255,0,127,.15);transform:translateY(-1px)}
+.mbtn:disabled{opacity:.3;cursor:not-allowed}
+.mn{font-family:'Orbitron',monospace;font-size:.68rem;color:var(--tx);letter-spacing:.04em}
+.mm{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.mpp{font-size:.76rem;color:var(--tm)}
+.mpow{font-size:.76rem;color:var(--tm)}
+/* bag grid */
+.igrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+.ibtn{background:var(--s1);border:1px solid var(--b);border-radius:var(--rr);padding:7px 9px;cursor:pointer;transition:all var(--t);display:flex;align-items:center;gap:7px}
+.ibtn:hover:not(:disabled){border-color:var(--c);background:rgba(0,245,255,.06);box-shadow:0 0 8px rgba(0,245,255,.15)}
+.ibtn:disabled{opacity:.3;cursor:not-allowed}
+.iem{font-size:1.2rem}
+.iin{display:flex;flex-direction:column;gap:2px}
+.inm{font-size:.80rem;font-weight:700;color:var(--tx)}
+.ict{font-size:.74rem;color:var(--tm)}
+/* GAME OVER */
+#gs{background:radial-gradient(ellipse at 50% 20%,rgba(0,245,255,.08),transparent 50%),radial-gradient(ellipse at 80% 80%,rgba(255,0,127,.06),transparent 50%),var(--bg);gap:18px;text-align:center}
+.go-title{font-family:'Orbitron',monospace;font-weight:900;font-size:clamp(1.2rem,5vw,1.9rem);line-height:1.4;letter-spacing:.08em}
+.go-win{color:var(--g);text-shadow:var(--gg);animation:lpulse2 2s ease-in-out infinite}
+.go-lose{color:var(--r);text-shadow:0 0 8px var(--r),0 0 20px rgba(255,34,68,.4)}
+.go-ran{color:var(--y);text-shadow:var(--gy)}
+@keyframes lpulse2{0%,100%{opacity:1}50%{opacity:.7}}
+.go-msg{font-size:1rem;color:var(--tm);max-width:40ch;line-height:1.6}
+.sbox{background:var(--s1);border:1px solid var(--b);border-radius:var(--rl);padding:14px;width:100%;max-width:300px;text-align:left}
+.sbox h3{font-family:'Orbitron',monospace;font-size:.96rem;color:var(--c);letter-spacing:.1em;margin-bottom:9px;text-transform:uppercase;text-shadow:0 0 6px var(--c)}
+.srow{display:flex;justify-content:space-between;padding:4px 0;font-size:1rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.srow:last-child{border-bottom:none}
+.srow span:last-child{color:var(--p);font-weight:700;text-shadow:0 0 6px rgba(255,0,127,.4)}
+/* damage popups */
+.dpop{position:absolute;font-family:'Orbitron',monospace;font-size:clamp(1.05rem,3.5vw,1.35rem);font-weight:700;pointer-events:none;z-index:50;animation:dpa 1s ease-out forwards}
+.dpop.crit{font-size:1.3rem;color:var(--y);text-shadow:var(--gy)}
+.dpop.eff{color:var(--r);text-shadow:0 0 8px var(--r)}
+.dpop.res{color:var(--tm)}
+.dpop.norm{color:var(--tx)}
+@keyframes dpa{0%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-60px) scale(.8);opacity:0}}
+/* flash */
+.flash{position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:0;animation:fla .65s ease-out}
+@keyframes fla{0%{opacity:0;background:#fff}15%{opacity:.85}30%{opacity:0}50%{opacity:.55;background:var(--c)}70%{opacity:0}100%{opacity:0}}
+/* canvas particles */
+#cvs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+
+/* ═══════════════════════════════════════════════════
+   OVERWORLD SCREEN
+═══════════════════════════════════════════════════ */
+#ow{
+  padding:0;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  overflow:hidden;
+}
+/* top bar */
+.ow-topbar{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  padding:6px 12px;background:var(--s1);border-bottom:1px solid var(--b);
+  flex-shrink:0;z-index:10;
+}
+.ow-topbar .tbar-title{font-family:'Orbitron',monospace;font-size:.74rem;color:var(--c);letter-spacing:.12em}
+.ow-topbar .tbar-loc{font-size:.78rem;color:var(--tm);letter-spacing:.06em}
+.ow-topbar .tbar-hp{font-size:.78rem;color:var(--g)}
+/* main play area */
+.ow-main{
+  display:flex;flex:1;width:100%;min-height:0;overflow:hidden;
+}
+/* canvas wrapper */
+#ow-canvas-wrap{
+  flex:1;position:relative;overflow:hidden;
+}
+#ow-canvas{
+  image-rendering:pixelated;
+  display:block;
+}
+/* right panel: minimap + info */
+.ow-side{
+  width:130px;flex-shrink:0;display:flex;flex-direction:column;
+  background:var(--s1);border-left:1px solid var(--b);
+}
+.ow-side-label{
+  font-family:'Orbitron',monospace;font-size:.60rem;color:var(--tm);
+  letter-spacing:.1em;text-align:center;padding:5px 0 2px;
+}
+#minimap{
+  display:block;margin:0 auto 6px;
+  image-rendering:pixelated;
+  border:1px solid rgba(0,245,255,.3);
+}
+.ow-info{
+  flex:1;padding:6px 8px;display:flex;flex-direction:column;gap:4px;
+  overflow-y:auto;
+}
+.ow-info-row{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.74rem;color:var(--tm);
+}
+.ow-info-row span:last-child{color:var(--tx);font-weight:600}
+.ow-boss-track{
+  margin:4px 0 2px;width:100%;
+}
+.ow-boss-row{
+  font-size:.62rem;color:var(--tx);padding:1px 0;
+  white-space:nowrap;letter-spacing:.01em;
+}
+.ow-boss-row.beaten{color:#00ff88;text-decoration:line-through;opacity:.7}
+.boss-lv{opacity:.55;margin-left:2px}
+.ow-inv-title{
+  font-family:'Orbitron',monospace;font-size:.86rem;color:var(--c);
+  letter-spacing:.08em;margin-top:6px;margin-bottom:2px;
+}
+
+.ow-inv-item{
+  font-size:.80rem;color:var(--tm);display:flex;justify-content:space-between;
+  align-items:center;gap:4px;padding:2px 0;border-bottom:1px solid rgba(0,245,255,.06);
+}
+.ow-inv-right{display:flex;align-items:center;gap:5px;}
+.ow-inv-qty{color:var(--y);font-weight:600;min-width:22px;text-align:right;}
+.ow-use-btn{
+  font-family:'Orbitron',monospace;font-size:.52rem;
+  padding:2px 5px;border-radius:3px;border:1px solid var(--c);
+  background:rgba(0,245,255,.08);color:var(--c);cursor:pointer;
+  letter-spacing:.05em;transition:background .15s,color .15s;
+}
+.ow-use-btn:hover{background:var(--c);color:#000;}
+.ow-use-btn:active{transform:scale(.95);}
+
+.ow-inv-item span:last-child{color:var(--y)}
+/* bottom area */
+.ow-bottom{
+  width:100%;flex-shrink:0;display:flex;flex-direction:column;
+  border-top:1px solid var(--b);background:var(--s1);
+}
+/* message bar */
+#ow-msg{
+  padding:5px 12px;font-size:.86rem;color:var(--tx);
+  min-height:26px;letter-spacing:.02em;
+  border-bottom:1px solid rgba(0,245,255,.1);
+}
+/* D-pad */
+.dpad-wrap{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 12px;gap:6px;
+}
+.dpad{
+  display:grid;grid-template-columns:repeat(3,30px);
+  grid-template-rows:repeat(3,30px);gap:2px;
+}
+.dpad button{
+  width:30px;height:30px;border-radius:5px;
+  background:var(--s2);border:1px solid var(--b);
+  color:var(--tx);font-size:1.05rem;
+  display:flex;align-items:center;justify-content:center;
+  transition:all var(--t);
+}
+.dpad button:active,.dpad button.pressed{
+  background:rgba(0,245,255,.15);border-color:var(--c);
+  box-shadow:0 0 8px rgba(0,245,255,.3);
+}
+.dpad .d-up{grid-column:2;grid-row:1}
+.dpad .d-left{grid-column:1;grid-row:2}
+.dpad .d-center{grid-column:2;grid-row:2;background:var(--s2);color:var(--tm);font-size:.60rem;font-family:'Orbitron',monospace;letter-spacing:.04em}
+.dpad .d-right{grid-column:3;grid-row:2}
+.dpad .d-down{grid-column:2;grid-row:3}
+.ow-action-btns{
+  display:flex;flex-direction:column;gap:4px;
+}
+.ow-action-btns button{
+  font-family:'Orbitron',monospace;font-size:.86rem;letter-spacing:.08em;
+  padding:7px 12px;background:transparent;color:var(--c);
+  border:1px solid rgba(0,245,255,.35);border-radius:var(--rr);
+  transition:all var(--t);
+}
+.ow-action-btns button:hover,.ow-action-btns button:active{
+  background:rgba(0,245,255,.1);border-color:var(--c);
+}
+/* encounter flash */
+@keyframes enc-flash{
+  0%{opacity:0}25%{opacity:1}50%{opacity:0}75%{opacity:.6}100%{opacity:0}
+}
+.enc-overlay{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse,rgba(255,230,0,.3),rgba(0,0,0,.9));
+  pointer-events:none;z-index:20;
+  animation:enc-flash .6s ease-out forwards;
+}
+/* town heal flash */
+@keyframes heal-glow{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.heal-overlay{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse,rgba(0,255,136,.25),rgba(0,0,0,.7));
+  pointer-events:none;z-index:20;
+  animation:heal-glow 1.2s ease-out forwards;
+}
+/* fog */
+.fog-pixel{background:rgba(5,8,16,.92)}
+/* item pickup pop */
+@keyframes item-pop{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.item-pop{
+  position:absolute;pointer-events:none;z-index:25;
+  font-size:.90rem;color:var(--y);font-family:'Orbitron',monospace;
+  text-shadow:0 0 8px var(--y);white-space:nowrap;
+  animation:item-pop 1.2s ease-out forwards;
+}
+/* boss node pulse */
+@keyframes boss-pulse{0%,100%{box-shadow:0 0 6px var(--r)}50%{box-shadow:0 0 18px var(--r),0 0 30px rgba(255,34,68,.4)}}
+
+
+/* ── MAP LEGEND ── */
+.ow-legend{
+  width:100%;padding:4px 10px 2px;
+  border-bottom:1px solid rgba(0,245,255,0.1);
+  background:rgba(5,8,16,0.6);
+}
+.leg-title{
+  font-family:'Orbitron',monospace;font-size:.80rem;color:var(--tm);
+  letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px;
+}
+.leg-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:2px 4px;
+}
+.leg-item{
+  display:flex;align-items:center;gap:3px;
+  font-size:.64rem;color:var(--tm);white-space:nowrap;
+}
+.leg-dot{
+  width:8px;height:8px;border-radius:2px;flex-shrink:0;
+  display:inline-block;border:1px solid rgba(255,255,255,0.15);
+}
+.leg-sub{font-size:.80rem;color:var(--tf);}
+
+
+.help-back-row{display:flex;gap:12px;justify-content:center;margin-top:8px;flex-wrap:wrap;}
+#resume-btn{background:rgba(0,245,255,.12);border-color:var(--c);color:var(--c);}
+#resume-btn:hover{background:rgba(0,245,255,.25);}
+#help-resume{background:rgba(0,245,255,.12);border-color:var(--c);color:var(--c);}
+#help-resume:hover{background:rgba(0,245,255,.25);}
+
+/* ── HOW TO PLAY LAYOUT ── */
+#hs{padding:10px 16px 12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;}
+.htp-story{
+  font-size:.78rem;color:var(--tm);line-height:1.6;
+  padding:8px 12px;background:rgba(0,245,255,.04);
+  border:1px solid rgba(0,245,255,.1);border-radius:6px;max-width:100%;
+}
+.htp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
+.htp-row-wide{grid-template-columns:1fr 1.6fr;}
+.htp-card{
+  background:rgba(5,8,16,.6);border:1px solid rgba(0,245,255,.12);
+  border-radius:6px;padding:8px 10px;
+}
+.htp-card-title{
+  font-family:'Orbitron',monospace;font-size:.68rem;color:var(--c);
+  letter-spacing:.1em;margin-bottom:6px;padding-bottom:4px;
+  border-bottom:1px solid rgba(0,245,255,.15);
+}
+.htp-tbl{width:100%;border-collapse:collapse;font-size:.72rem;color:var(--tm);}
+.htp-tbl td,.htp-tbl th{
+  padding:3px 5px;vertical-align:middle;
+}
+.htp-tbl th{color:var(--tx);font-weight:600;font-size:.68rem;border-bottom:1px solid rgba(0,245,255,.1);}
+.htp-tbl tr:hover td{background:rgba(0,245,255,.03);}
+.htp-key{color:var(--c);font-weight:600;white-space:nowrap;width:1%;}
+.htp-swatch{
+  display:inline-block;width:12px;height:12px;border-radius:2px;
+  vertical-align:middle;border:1px solid rgba(255,255,255,.15);
+}
+.htp-note{color:var(--tf);font-size:.64rem;}
+.htp-atk{color:var(--tx);font-weight:600;white-space:nowrap;}
+.htp-th-corner{color:var(--tf);font-size:.6rem;white-space:nowrap;}
+/* Status badges */
+.htp-badge{
+  display:inline-block;padding:1px 5px;border-radius:3px;
+  font-size:.64rem;font-weight:700;letter-spacing:.05em;
+}
+.htp-brn{background:#6b2a00;color:#ffaa55;}
+.htp-psn{background:#3a0a5a;color:#cc77ff;}
+.htp-par{background:#4a3a00;color:#ffee44;}
+.htp-slp{background:#0a2a3a;color:#55bbff;}
+.htp-frz{background:#002a4a;color:#aaeeff;}
+.htp-cnf{background:#3a0a2a;color:#ff88cc;}
+/* Type chart */
+.htp-type-tbl{width:100%;border-collapse:collapse;font-size:.66rem;text-align:center;}
+.htp-type-tbl th,.htp-type-tbl td{padding:2px 4px;border:1px solid rgba(0,245,255,.08);}
+.htp-type-tbl th{background:rgba(0,245,255,.08);color:var(--tx);font-size:.62rem;}
+.htp-card-wide .htp-type-tbl th,.htp-card-wide .htp-type-tbl td{padding:2px 3px;}
+
+</style>
+</head>
+<body>
+<div id="gc">
+<canvas id="cvs"></canvas>
+
+<!-- TITLE -->
+<div class="scr" id="ts">
+  <div><div class="logo-main">POKEBATTLE</div><div class="logo-sub">-- Neon Edition --</div></div>
+  <div class="nline"></div>
+  <div class="slbl">// Select Your Starter //</div>
+  <div class="pgrid" id="pgrid"></div>
+  <div class="ts-nav">
+    <button class="btnp" id="resume-btn" style="display:none">▶ RESUME GAME</button>
+    <button class="btnp" id="start-btn" disabled>NEW GAME</button>
+    <button class="btnp pink" id="help-btn">HOW TO PLAY</button>
+  </div>
+  <p class="hint">Z / Enter = confirm &nbsp;|&nbsp; X = bag &nbsp;|&nbsp; Esc = back / run</p>
+</div>
+
+<!-- HELP -->
+<div class="scr hide" id="hs">
+  <div class="hs-title">// HOW TO PLAY //</div>
+  <div class="nline" style="width:100%;max-width:600px"></div>
+
+  <!-- STORY -->
+  <div class="htp-story">
+    <strong>Year 2147.</strong> Rogue Pokemon corrupted by cybernetic implants roam the Neon Grid.
+    Explore the overworld map, collect items and Skill Shards, and defeat all 5 Boss nodes to reclaim the grid!
+    If you lose a battle, you revive at half HP — no game over!
+  </div>
+
+  <!-- ROW 1: Controls -->
+  <div class="htp-row">
+    <div class="htp-card">
+      <div class="htp-card-title">🗺 OVERWORLD</div>
+      <table class="htp-tbl">
+        <tr><td class="htp-key">Arrow / WASD</td><td>Move on the map</td></tr>
+        <tr><td class="htp-key">D-Pad</td><td>Touch movement</td></tr>
+        <tr><td class="htp-key">Pokécenter</td><td>Full heal + PP restore + status cure; usable once per town visit — resets when you leave town</td></tr>
+        <tr><td class="htp-key">USE button</td><td>Use items from inventory anytime</td></tr>
+        <tr><td class="htp-key">☰ MENU</td><td>Pause and return to title screen</td></tr>
+        <tr><td class="htp-key">▶ RESUME</td><td>Continue from exactly where you left off</td></tr>
+        <tr><td class="htp-key">Wild levels</td><td>Scale to your level −1 to +1 (minimum Lv 3); random variance each encounter</td></tr>
+      </table>
+    </div>
+    <div class="htp-card">
+      <div class="htp-card-title">⚔ BATTLE</div>
+      <table class="htp-tbl">
+        <tr><td class="htp-key">Z / Enter</td><td>Confirm or select Fight</td></tr>
+        <tr><td class="htp-key">X</td><td>Open Bag</td></tr>
+        <tr><td class="htp-key">Esc</td><td>Back or attempt to Run</td></tr>
+        <tr><td class="htp-key">RUN</td><td>Escape wild battles: 50% base + 2% per Speed above foe, capped at 90%; blocked vs Bosses</td></tr>
+        <tr><td class="htp-key">BOSS battle</td><td>Cannot run — must fight until one side faints</td></tr>
+        <tr><td class="htp-key">Boss result</td><td>Win marks that boss cleared on the map; lose revives you on the map and the boss remains undefeated</td></tr>
+        <tr><td class="htp-key">Lose battle</td><td>Revived at 50% HP on the map; all status conditions and stat changes are cleared</td></tr>
+        <tr><td class="htp-key">After any battle</td><td>All status conditions, confusion, and all stat stage changes (ATK/DEF/SPD/accuracy) are fully reset when returning to the overworld</td></tr>
+        <tr><td class="htp-key">Turn order</td><td>Player always acts first each round if able. Speed does not determine turn order — it only improves your escape chance (and can be raised by Rock Polish or SPD Shard).</td></tr>
+        <tr><td class="htp-key">Move PP</td><td>PP persists between battles — restore at Pokécenter or use Ether</td></tr>
+        <tr><td class="htp-key">XP &amp; Levels</td><td>Earn XP for every battle win; level up raises all stats: max HP (+2–5), ATK/DEF/SPA (+1–3 each), SPD (+1–2). PP and status conditions are unchanged on level-up.</td></tr>
+        <tr><td class="htp-key">Item checks</td><td>Healing items fail at full HP; Ether fails when all PP full; Antidote only cures BRN or PSN</td></tr>
+        <tr><td class="htp-key">Struggle</td><td>Auto-used when all PP = 0; deals Normal damage, user takes 1/4 max HP recoil</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ROW 2: Map + Icons -->
+  <div class="htp-row">
+    <div class="htp-card">
+      <div class="htp-card-title">🌍 MAP TERRAIN</div>
+      <table class="htp-tbl">
+        <tr><td><span class="htp-swatch" style="background:#1a6628"></span></td><td><strong>Grass</strong></td><td>18% wild encounter</td></tr>
+        <tr><td><span class="htp-swatch" style="background:#0c3a14"></span></td><td><strong>Forest</strong></td><td>25% wild encounter</td></tr>
+        <tr><td><span class="htp-swatch" style="background:#3a0e24"></span></td><td><strong>Cave</strong></td><td>30% wild encounter</td></tr>
+        <tr><td><span class="htp-swatch" style="background:#0a2a7a"></span></td><td><strong>Water</strong></td><td>Impassable</td></tr>
+        <tr><td><span class="htp-swatch" style="background:#2a3560"></span></td><td><strong>Path</strong></td><td>Safe, no encounters</td></tr>
+        <tr><td><span class="htp-swatch" style="background:#00c8d8;box-shadow:0 0 4px #00c8d8"></span></td><td><strong>Town</strong></td><td>Safe zone + Pokecenter</td></tr>
+        <tr><td><span class="htp-swatch" style="background:#0a0a14"></span></td><td><strong>Wall</strong></td><td>Impassable</td></tr>
+      </table>
+    </div>
+    <div class="htp-card">
+      <div class="htp-card-title">📍 MAP ICONS</div>
+      <table class="htp-tbl">
+        <tr><td><span class="htp-swatch" style="background:#ffe600;box-shadow:0 0 4px #ffe600"></span></td><td><strong>Yellow diamond</strong></td><td>Item pickup — walk over to collect</td></tr>
+        <tr><td><span class="htp-swatch" style="background:#ff2244;box-shadow:0 0 4px #ff2244"></span></td><td><strong>Red skull</strong></td><td>Boss node — mandatory fight</td></tr>
+        <tr><td><span class="htp-swatch" style="background:#00ff88"></span></td><td><strong>Green check</strong></td><td>Boss defeated</td></tr>
+        <tr><td><span class="htp-swatch" style="background:#00f5ff;box-shadow:0 0 4px #00f5ff"></span></td><td><strong>Cyan figure</strong></td><td>Your player character</td></tr>
+        <tr><td colspan="3" class="htp-note">Minimap: yellow=item &nbsp;|&nbsp; red=boss &nbsp;|&nbsp; green=cleared &nbsp;|&nbsp; cyan=you</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- ROW 3: Items + Win condition -->
+  <div class="htp-row">
+    <div class="htp-card">
+      <div class="htp-card-title">🎒 ITEMS &amp; SHARDS</div>
+      <div style="font-size:.68rem;opacity:.8;margin-bottom:4px">You start with: 3×Potion · 1×Super Potion · 1×Revive · 2×Antidote · 1×Ether</div>
+      <div style="font-size:.68rem;opacity:.8;margin-bottom:4px">Map pickups: 4×Potion · 2×Super Potion · 2×Antidote · 4×Ether · 1×ATK Shard · 1×DEF Shard · 1×SPD Shard</div>
+      <table class="htp-tbl">
+        <tr><td>🧪 Potion</td><td>Heal 20 HP</td><td class="htp-note">Use in battle or on map</td></tr>
+        <tr><td>💊 Super Potion</td><td>Heal 50 HP</td><td class="htp-note">Use in battle or on map</td></tr>
+        <tr><td>🌿 Antidote</td><td>Cure BRN / PSN</td><td class="htp-note">Use in battle or on map; does not cure PAR / SLP / FRZ / CNF</td></tr>
+        <tr><td>⭐ Revive</td><td>Full HP restore</td><td class="htp-note">Use in battle or on map; cannot be wasted at full HP</td></tr>
+            <tr><td>✨ Ether</td><td>Restore all PP</td><td class="htp-note">Use in battle or on map; fails if PP is already full</td></tr>
+        <tr><td>⚔️ ATK Shard</td><td>+5 Attack</td><td class="htp-note">Auto-applied on pickup</td></tr>
+        <tr><td>🛡️ DEF Shard</td><td>+5 Defense</td><td class="htp-note">Auto-applied on pickup</td></tr>
+        <tr><td>💨 SPD Shard</td><td>+5 Speed — boosts escape chance</td><td class="htp-note">Auto-applied on pickup; permanent stat bonus</td></tr>
+      </table>
+    </div>
+    <div class="htp-card">
+      <div class="htp-card-title">🏆 WIN CONDITION</div>
+      <div style="font-size:.68rem;opacity:.8;margin-bottom:6px">Defeat all 5 Bosses to reclaim the Neon Grid. You return to the map after each win, loss, or escape; only defeating all 5 bosses triggers final victory!</div>
+      <table class="htp-tbl">
+        <colgroup>
+          <col style="width:36%">
+          <col style="width:30%">
+          <col style="width:11%">
+          <col style="width:23%">
+        </colgroup>
+        <tr><td colspan="4" style="font-size:.68rem;opacity:.8;padding-bottom:3px">Boss levels: 8 → 12 → 16 → 20 → 25</td></tr>
+        <tr><th style="text-align:left">Boss</th><th style="text-align:left">Type</th><th style="text-align:center">Lv</th><th style="text-align:center">Status</th></tr>
+        <tr><td>⚡ VOLT-X</td><td>Electric</td><td style="text-align:center">8</td><td style="text-align:center" id="htp-boss-0">⬜</td></tr>
+        <tr><td>🔥 INFERNO</td><td>Fire</td><td style="text-align:center">12</td><td style="text-align:center" id="htp-boss-1">⬜</td></tr>
+        <tr><td>👻 SPECTER</td><td>Ghost</td><td style="text-align:center">16</td><td style="text-align:center" id="htp-boss-2">⬜</td></tr>
+        <tr><td>🧊 GLACIUS</td><td>Water</td><td style="text-align:center">20</td><td style="text-align:center" id="htp-boss-3">⬜</td></tr>
+        <tr><td>🔮 PSICORE</td><td>Psychic</td><td style="text-align:center">25</td><td style="text-align:center" id="htp-boss-4">⬜</td></tr>
+      </table>
+      <div id="htp-boss-progress" style="margin-top:6px;font-size:.72rem;color:var(--c);text-align:center">0 / 5 Bosses defeated</div>
+    </div>
+  </div>
+
+  <!-- ROW 4: Status effects + Type chart -->
+  <div class="htp-row htp-row-wide">
+    <div class="htp-card">
+      <div class="htp-card-title">💊 STATUS EFFECTS</div>
+      <table class="htp-tbl">
+        <tr><th style="text-align:left">Status</th><th style="text-align:left">Effect</th><th style="text-align:left">Cure</th></tr>
+        <tr><td><span class="htp-badge htp-brn">BRN</span></td><td>Lose 1/8 max HP each turn</td><td>Antidote</td></tr>
+        <tr><td><span class="htp-badge htp-psn">PSN</span></td><td>Lose 1/8 max HP each turn</td><td>Antidote</td></tr>
+        <tr><td colspan="3" style="padding-top:4px;font-size:0.78em;color:var(--tm);line-height:1.6">🔥 BRN sources: Will-O-Wisp (100%), Fire Storm (30%), Flamethrower (10%)<br>☠️ PSN sources: Spore (100%), Arsenic Fog (30%), Noxious Gas (10%)</td></tr>
+        <tr><td><span class="htp-badge htp-par">PAR</span></td><td>Each turn: 15% chance to recover fully first; otherwise 25% chance to be unable to move</td><td>Wears off naturally</td></tr>
+        <tr><td><span class="htp-badge htp-slp">SLP</span></td><td>Skips 1–3 turns; wakes automatically and acts on the same turn it wakes</td><td>Wakes up naturally</td></tr>
+        <tr><td><span class="htp-badge htp-frz">FRZ</span></td><td>Cannot act while frozen; 20% chance to thaw each turn — acts immediately upon thawing</td><td>Thaws naturally</td></tr>
+        <tr><td><span class="htp-badge htp-cnf">CNF</span></td><td>Each turn: 33% snap out first; otherwise 50% chance to hurt yourself (1/8 max HP)</td><td>Wears off naturally</td></tr>
+      <tr><td colspan="3" style="padding-top:4px;font-size:0.78em;color:var(--tm);line-height:1.6"><strong>Move effects:</strong> Psychic Knife 10% lowers DEF 1 stage · Withdraw raises user DEF · Growl lowers foe ATK · Smokescreen lowers foe accuracy · Rock Polish raises user SPD · Giga Drain deals damage but does <em>not</em> drain HP. · Razor Leaf has a 20% critical hit rate (normal is 6.25%).</td></tr>
+      </table>
+    </div>
+    <div class="htp-card htp-card-wide">
+      <div class="htp-card-title">📊 TYPE CHART &nbsp;<span style="font-size:.7em;opacity:.6">(ATK → DEF)</span></div>
+      <table class="htp-type-tbl">
+        <tr>
+          <th class="htp-th-corner">ATK ↓ DEF →</th>
+          <th>🔥 Fire</th><th>💧 Water</th><th>🌿 Grass</th>
+          <th>⚡ Elec</th><th>🪨 Rock</th><th>👻 Ghost</th>
+          <th>🔮 Psych</th><th>⬜ Normal</th>
+        </tr>
+        <tr><td class="htp-atk">🔥 Fire</td>  <td class="eff-05">½</td><td class="eff-05">½</td><td class="eff-2x">2×</td><td>1×</td><td class="eff-05">½</td><td>1×</td><td>1×</td><td>1×</td></tr>
+        <tr><td class="htp-atk">💧 Water</td> <td class="eff-2x">2×</td><td class="eff-05">½</td><td class="eff-05">½</td><td>1×</td><td class="eff-2x">2×</td><td>1×</td><td>1×</td><td>1×</td></tr>
+        <tr><td class="htp-atk">🌿 Grass</td> <td class="eff-05">½</td><td class="eff-2x">2×</td><td class="eff-05">½</td><td>1×</td><td class="eff-2x">2×</td><td>1×</td><td>1×</td><td>1×</td></tr>
+        <tr><td class="htp-atk">⚡ Elec</td>  <td>1×</td><td class="eff-2x">2×</td><td class="eff-05">½</td><td class="eff-05">½</td><td>1×</td><td>1×</td><td>1×</td><td>1×</td></tr>
+        <tr><td class="htp-atk">🔮 Psych</td> <td>1×</td><td>1×</td><td>1×</td><td>1×</td><td>1×</td><td class="eff-0">0×</td><td class="eff-05">½</td><td>1×</td></tr>
+        <tr><td class="htp-atk">🪨 Rock</td>  <td class="eff-2x">2×</td><td>1×</td><td>1×</td><td>1×</td><td>1×</td><td>1×</td><td>1×</td><td>1×</td></tr>
+        <tr><td class="htp-atk">👻 Ghost</td> <td>1×</td><td>1×</td><td>1×</td><td>1×</td><td>1×</td><td class="eff-2x">2×</td><td class="eff-2x">2×</td><td class="eff-0">0×</td></tr>
+        <tr><td class="htp-atk">⬜ Normal</td><td>1×</td><td>1×</td><td>1×</td><td>1×</td><td class="eff-05">½</td><td class="eff-0">0×</td><td>1×</td><td>1×</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="help-back-row">
+    <button class="btnp" id="help-back">◀ BACK TO MENU</button>
+    <button class="btnp" id="help-resume" style="display:none">▶ RESUME GAME</button>
+  </div>
+</div>
+
+<!-- INTRO -->
+<div class="scr hide" id="is">
+  <div class="tr-spr">&#x1F9D9;&#x200D;&#x2642;&#xFE0F;</div>
+  <div id="intro-msg"></div>
+  <div class="intro-progress" id="intro-prog"></div>
+  <button class="btnp" id="intro-btn">CONTINUE</button>
+</div>
+
+
+<!-- OVERWORLD -->
+<div class="scr hide" id="ow">
+  <div class="ow-topbar">
+    <span class="tbar-title">NEON GRID</span>
+    <span class="tbar-loc" id="ow-loc">TOWN SQUARE</span>
+    <span class="tbar-hp" id="ow-hp">HP: --/--</span>
+  </div>
+  <div class="ow-main">
+    <div id="ow-canvas-wrap">
+      <canvas id="ow-canvas"></canvas>
+    </div>
+    <div class="ow-side">
+      <div class="ow-side-label">MINIMAP</div>
+      <canvas id="minimap" width="100" height="80"></canvas>
+      <div class="ow-info">
+        <div class="ow-info-row"><span>Battles</span><span id="ow-bat">0/5</span></div>
+        <div class="ow-boss-track" id="ow-boss-track">
+          <div class="ow-boss-row" id="ow-boss-r0">⬜ ⚡ VOLT-X  <span class="boss-lv">Lv8</span></div>
+          <div class="ow-boss-row" id="ow-boss-r1">⬜ 🔥 INFERNO <span class="boss-lv">Lv12</span></div>
+          <div class="ow-boss-row" id="ow-boss-r2">⬜ 👻 SPECTER <span class="boss-lv">Lv16</span></div>
+          <div class="ow-boss-row" id="ow-boss-r3">⬜ 🧊 GLACIUS  <span class="boss-lv">Lv20</span></div>
+          <div class="ow-boss-row" id="ow-boss-r4">⬜ 🔮 PSICORE  <span class="boss-lv">Lv25</span></div>
+        </div>
+        <div class="ow-info-row"><span>Level</span><span id="ow-lv">5</span></div>
+        <div class="ow-info-row"><span>Steps</span><span id="ow-steps">0</span></div>
+        <div class="ow-inv-title">ITEMS</div>
+        <div id="ow-inv"></div>
+      </div>
+    </div>
+  </div>
+  <div class="ow-bottom">
+    <div id="ow-msg">► Welcome to the Neon Grid. Explore and battle!</div>
+    <div class="ow-legend" id="ow-legend">
+      <div class="leg-title">MAP LEGEND</div>
+      <div class="leg-grid">
+        <div class="leg-item"><span class="leg-dot" style="background:#1a6628"></span>Grass <span class="leg-sub">18% enc.</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#0c3a14"></span>Forest <span class="leg-sub">25% enc.</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#3a0e24"></span>Cave <span class="leg-sub">30% enc.</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#0a2a7a"></span>Water <span class="leg-sub">no walk</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#2a3560"></span>Path <span class="leg-sub">safe</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#00c8d8;box-shadow:0 0 5px #00c8d8"></span>Town <span class="leg-sub">safe zone</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#ffe600;box-shadow:0 0 4px #ffe600"></span>Item <span class="leg-sub">pick up</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#ff2244;box-shadow:0 0 4px #ff2244"></span>Boss <span class="leg-sub">⚠ danger</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#00ff88"></span>Cleared <span class="leg-sub">✓ boss</span></div>
+        <div class="leg-item"><span class="leg-dot" style="background:#00f5ff;box-shadow:0 0 4px #00f5ff"></span>You <span class="leg-sub">player</span></div>
+      </div>
+    </div>
+    <div class="dpad-wrap">
+      <div class="dpad">
+        <button class="d-up"    id="dp-u">▲</button>
+        <button class="d-left"  id="dp-l">◀</button>
+        <button class="d-center">MOVE</button>
+        <button class="d-right" id="dp-r">▶</button>
+        <button class="d-down"  id="dp-d">▼</button>
+      </div>
+      <div class="ow-action-btns">
+        <button id="ow-heal-btn">⚕ POKÉCENTER</button>
+        <button id="ow-menu-btn">☰ MENU</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BATTLE -->
+<div class="scr hide" id="bs">
+  <div class="bfield" id="bfield">
+    <div class="plat plat-e"></div>
+    <div class="plat plat-p"></div>
+    <div class="hud hud-e">
+      <div class="hud-name"><span id="e-name">ENEMY</span><span class="hud-lv" id="e-lv">Lv.5</span></div>
+      <div class="barlbl">HP</div>
+      <div class="bwrap"><div class="bfill hi" id="e-bar" style="width:100%"></div></div>
+      <div class="hnums" id="e-nums">-- / --</div>
+      <div id="e-status"></div>
+    </div>
+    <div class="hud hud-p">
+      <div class="hud-name"><span id="p-name">PLAYER</span><span class="hud-lv" id="p-lv">Lv.5</span></div>
+      <div class="barlbl">HP</div>
+      <div class="bwrap"><div class="bfill hi" id="p-bar" style="width:100%"></div></div>
+      <div class="hnums" id="p-nums">-- / --</div>
+      <div id="p-status"></div>
+      <div class="xwrap"><div class="xfill" id="xp-fill" style="width:0%"></div></div>
+    </div>
+    <div class="bmon enemy" id="e-mon"><span class="spr" id="e-spr">?</span></div>
+    <div class="bmon player" id="p-mon"><span class="spr" id="p-spr">?</span></div>
+  </div>
+  <div class="bui">
+    <div id="msg">Loading...</div>
+    <div id="act-menu">
+      <div class="arow">
+        <button class="ab ab-fight" id="btn-fight">FIGHT</button>
+        <button class="ab ab-bag" id="btn-bag">BAG</button>
+        <button class="ab ab-run" id="btn-run">RUN</button>
+      </div>
+    </div>
+    <div id="mov-menu" style="display:none">
+      <div class="mgrid" id="mgrid"></div>
+      <div class="arow"><button class="ab ab-run" id="btn-bk-mov">BACK</button></div>
+    </div>
+    <div id="bag-menu" style="display:none">
+      <div class="igrid" id="igrid"></div>
+      <div class="arow"><button class="ab ab-run" id="btn-bk-bag">BACK</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="scr hide" id="gs">
+  <div class="go-title" id="go-title">VICTORY!</div>
+  <div class="go-msg" id="go-msg"></div>
+  <div class="sbox">
+    <h3>// Battle Log //</h3>
+    <div class="srow"><span>Battles Won</span><span id="st-bat">0 / 5</span></div>
+    <div class="srow"><span>Turns Taken</span><span id="st-trn">0</span></div>
+    <div class="srow"><span>Damage Dealt</span><span id="st-dmg">0</span></div>
+    <div class="srow"><span>Items Used</span><span id="st-itm">0</span></div>
+    <div class="srow"><span>EXP Gained</span><span id="st-exp">0</span></div>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <button class="btnp" id="btn-again">PLAY AGAIN</button>
+    <button class="btnp" id="btn-go-ow" style="display:none;color:var(--g);border-color:var(--g);box-shadow:var(--gg)">BACK TO MAP</button>
+    <button class="btnp pink" id="btn-go-help">HOW TO PLAY</button>
+  </div>
+</div>
+</div>
+
+<script>
+'use strict';
+// =====================================================
+// DATA
+// =====================================================
+const POKEDEX = [
+  {id:1,name:'BLAZE', emoji:'\uD83E\uDD8A',type:'fire',    hp:48,atk:58,def:41,spd:65,moves:['Ember','Flamethrower','Fire Spin','Will-O-Wisp','Scratch','Bite']},
+  {id:2,name:'AQUA',  emoji:'\uD83D\uDC22',type:'water',   hp:55,atk:46,def:63,spd:43,moves:['Bubble','Water Gun','Ice Beam','Withdraw','Tackle','Bite']},
+  {id:3,name:'LEAF',  emoji:'\uD83E\uDD8E',type:'grass',   hp:52,atk:48,def:46,spd:55,moves:['Vine Whip','Razor Leaf','Giga Drain','Spore','Tackle','Bite']},
+  {id:4,name:'BOLT',  emoji:'\uD83D\uDC2D',type:'electric',hp:42,atk:52,def:37,spd:78,moves:['Lightning Shock','Thunderbolt','Thunder Storm','Thunder Wave','Quick Attack','Bite']},
+  {id:5,name:'PSYCH', emoji:'\uD83E\uDD84',type:'psychic', hp:46,atk:60,def:35,spd:68,moves:['Confusion','Psybeam','Psychic Knife','Hypnosis','Shadow Ball','Bite']},
+  {id:6,name:'ROCKY', emoji:'\uD83E\uDD94',type:'rock',    hp:66,atk:54,def:66,spd:30,moves:['Rock Throw','Rollout','Rock Blast','Rock Polish','Tackle','Bite']},
+];
+const WILD = [
+  {id:10,name:'SPARKY',   emoji:'\u26A1',     type:'electric',hp:32,atk:33,def:28,spd:48,moves:['Thunderbolt','Lightning Shock']},
+  {id:11,name:'BURNY',    emoji:'\uD83D\uDD25',type:'fire',   hp:30,atk:36,def:25,spd:46,moves:['Fire Spin','Ember','Scratch']},
+  {id:12,name:'DROPLET',  emoji:'\uD83D\uDCA7',type:'water',  hp:36,atk:30,def:36,spd:36,moves:['Water Gun','Bubble']},
+  {id:13,name:'SEEDLING', emoji:'\uD83C\uDF3F',type:'grass',  hp:33,atk:46,def:32,spd:40,moves:['Vine Whip','Razor Leaf','Growl']},
+  {id:14,name:'SPOOKY',   emoji:'\uD83D\uDC7B',type:'ghost',  hp:30,atk:40,def:28,spd:52,moves:['Arsenic Fog','Confuse Ray']},
+  {id:15,name:'STONY',    emoji:'\uD83E\uDEA8',type:'rock',   hp:42,atk:36,def:52,spd:24,moves:['Rock Blast','Rock Throw','Harden']},
+  {id:16,name:'GUSTY',    emoji:'\uD83C\uDF2A\uFE0F',type:'normal',hp:46,atk:44,def:28,spd:58,moves:['Wing Attack','Tackle','Sand Attack']},
+  {id:17,name:'ROARIN',   emoji:'\uD83E\uDD81',type:'normal', hp:50,atk:44,def:38,spd:50,moves:['Scratch','Bite','Tackle','Growl']},
+  {id:18,name:'FROSTBITE',emoji:'\uD83E\uDDCA',type:'water',  hp:38,atk:40,def:44,spd:38,moves:['Ice Beam','Tackle','Blizzard']},
+  {id:19,name:'SHADOW',   emoji:'\uD83D\uDC3A',type:'ghost',  hp:42,atk:46,def:32,spd:58,moves:['Shadow Ball','Bite','Tackle']},
+];
+const MDB = {
+  'Ember':         {power:40, type:'fire',     pp:25,cat:'special', eff:null},
+  'Flamethrower':  {power:45, type:'fire',     pp:15,cat:'special', eff:'BRN10'},
+  'Scratch':       {power:40, type:'normal',   pp:35,cat:'physical',eff:null},
+  'Smokescreen':   {power:0,  type:'normal',   pp:20,cat:'status',  eff:'acc_down'},
+  'Bubble':        {power:40, type:'water',    pp:30,cat:'special', eff:null},
+  'Water Gun':     {power:75, type:'water',    pp:25,cat:'special', eff:null},
+  'Tackle':        {power:40, type:'normal',   pp:35,cat:'physical',eff:null},
+  'Withdraw':      {power:0,  type:'water',    pp:40,cat:'status',  eff:'def_up'},
+  'Vine Whip':     {power:55, type:'grass',    pp:25,cat:'physical',eff:null},
+  'Razor Leaf':    {power:55, type:'grass',    pp:25,cat:'physical',eff:'hi_crit'},
+  'Growl':         {power:0,  type:'normal',   pp:40,cat:'status',  eff:'atk_down'},
+  'Lightning Shock':{power:45, type:'electric', pp:30,cat:'special', eff:'PAR10'},
+  'Quick Attack':  {power:40, type:'normal',   pp:30,cat:'physical',eff:null},
+  'Thunder Wave':  {power:0,  type:'electric', pp:20,cat:'status',  eff:'PAR100'},
+  'Confusion':     {power:50, type:'psychic',  pp:25,cat:'special', eff:'CON10'},
+  'Psybeam':       {power:65, type:'psychic',  pp:20,cat:'special', eff:'CON10'},
+  'Hypnosis':      {power:0,  type:'psychic',  pp:20,cat:'status',  eff:'SLP'},
+  'Rock Throw':    {power:50, type:'rock',     pp:15,cat:'physical',eff:null},
+  'Rollout':       {power:30, type:'rock',     pp:20,cat:'physical',eff:null},
+  'Harden':        {power:0,  type:'normal',   pp:30,cat:'status',  eff:'def_up'},
+  'Gust':          {power:40, type:'normal',   pp:35,cat:'special', eff:null},
+  'Sand Attack':   {power:0,  type:'normal',   pp:15,cat:'status',  eff:'acc_down'},
+  'Bite':          {power:60, type:'normal',   pp:25,cat:'physical',eff:null},
+  'Ice Beam':      {power:90, type:'water',    pp:10,cat:'special', eff:'FRZ10'},
+  'Blizzard':      {power:90, type:'water',    pp:5, cat:'special', eff:'FRZ30'},
+  'Shadow Ball':   {power:80, type:'ghost',    pp:15,cat:'special', eff:null},
+  'Noxious Gas':   {power:30, type:'ghost',    pp:20,cat:'special',  eff:'PSN10'},
+  'Arsenic Fog':   {power:60, type:'ghost',    pp:10,cat:'special',  eff:'PSN30'},
+  'Fire Storm':    {power:90, type:'fire',     pp:10,cat:'special',  eff:'BRN30'},
+  'Confuse Ray':   {power:0,  type:'ghost',    pp:10,cat:'status',  eff:'CON100'},
+  'Thunder Storm': {power:110,type:'electric', pp:10,cat:'special', eff:'PAR30'},
+  'Wing Attack':   {power:60, type:'normal',   pp:35,cat:'physical',eff:null},
+  'Struggle':       {power:40, type:'normal',   pp:999,cat:'physical',eff:null},
+  'Fire Spin':      {power:90, type:'fire',     pp:15, cat:'special',  eff:null},
+  'Will-O-Wisp':    {power:0,  type:'fire',     pp:15, cat:'status',   eff:'BRN100'},
+  'Giga Drain':     {power:90, type:'grass',    pp:10, cat:'special',  eff:null},
+  'Spore':          {power:0,  type:'grass',    pp:15, cat:'status',   eff:'PSN100'},
+  'Thunderbolt':    {power:90, type:'electric', pp:15, cat:'special',  eff:'PAR10'},
+  'Rock Blast':     {power:90, type:'rock',     pp:10, cat:'physical', eff:null},
+  'Rock Polish':    {power:0,  type:'rock',     pp:20, cat:'status',   eff:'spd_up'},
+  'Psychic Knife':   {power:90, type:'psychic',  pp:10, cat:'special',  eff:'def_down10'},
+};
+const TYPE_CHART = {
+  fire:    {fire:0.5,water:0.5,grass:2,rock:0.5,normal:1,electric:1,psychic:1,ghost:1},
+  water:   {fire:2,water:0.5,grass:0.5,rock:2,normal:1,electric:1,psychic:1,ghost:1},
+  grass:   {fire:0.5,water:2,grass:0.5,rock:2,normal:1,electric:1,psychic:1,ghost:1},
+  electric:{fire:1,water:2,grass:0.5,rock:1,normal:1,electric:0.5,psychic:1,ghost:1},
+  psychic: {fire:1,water:1,grass:1,rock:1,normal:1,electric:1,psychic:0.5,ghost:0},
+  rock:    {fire:2,water:1,grass:1,rock:1,normal:1,electric:1,psychic:1,ghost:1},
+  normal:  {fire:1,water:1,grass:1,rock:0.5,normal:1,electric:1,psychic:1,ghost:0},
+  ghost:   {fire:1,water:1,grass:1,rock:1,normal:0,electric:1,psychic:2,ghost:2},
+};
+const ITEMS_INIT = [
+  {id:'potion',       name:'Potion',       emoji:'\uD83E\uDDEA', desc:'Heal 20 HP',   count:3},
+  {id:'super_potion', name:'Super Potion', emoji:'\uD83D\uDC8A', desc:'Heal 50 HP',   count:1},
+  {id:'revive',       name:'Revive',       emoji:'\u2B50',        desc:'Full HP restore', count:1},
+  {id:'antidote',     name:'Antidote',     emoji:'\uD83C\uDF3F', desc:'Cure BRN/PSN', count:2},
+  {id:'ether',        name:'Ether',        emoji:'\u2728',        desc:'Restore all PP', count:1},
+];
+const INTRO_LINES = [
+  'YEAR 2147 — THE NEON WILDS.',
+  'Cybernetic Pokémon have corrupted\nthe entire grid.',
+  'You are the last Trainer standing.',
+  'Battle through 5 rogue encounters\nto reclaim the Neon Grid!',
+  'Type advantages are CRITICAL.\nUse your items wisely.',
+  'The fate of the grid rests\non you. GOOD LUCK! \u26A1',
+];
+
+// =====================================================
+// STATE
+// =====================================================
+let S = {};
+let _msgQ = [], _msgBusy = false;
+
+function resetState() {
+  S = {
+    screen:'title', phase:'action',
+    player:null, enemy:null,
+    wildCount:0, wonBattles:0,
+    items: ITEMS_INIT.map(i => ({...i})),
+    stats: {turns:0, dmg:0, items:0, exp:0},
+    busy: false,
+  };
+  _msgQ = [];
+  _msgBusy = false;
+}
+
+let selectedStarter = null;
+
+// =====================================================
+// UTILITIES
+// =====================================================
+const R   = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+const $   = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r,ms));
+
+function teff(mt, dt) {
+  const row = TYPE_CHART[mt];
+  if (!row) return 1;
+  return row[dt] !== undefined ? row[dt] : 1;
+}
+
+function calcDmg(atk, def, moveName) {
+  const mv = MDB[moveName];
+  if (!mv || mv.power === 0) return {dmg:0, mult:1, crit:false};
+  const lvl = atk.level || 5;
+  const modMult = s => s >= 0 ? (2+s)/2 : 2/(2-s);
+  const rawA = mv.cat === 'special' ? atk.spa : atk.atk;
+  const rawD = def.def;  // unified defense stat for all damage categories
+  const a = Math.floor(rawA * modMult(atk.mods?.atk||0));
+  const d = Math.max(1, Math.floor(rawD * modMult(def.mods?.def||0)));
+  // Accuracy: each -1 stage on attacker = ~15% extra miss chance
+  const accStage = atk.mods?.acc || 0;
+  const missChance = Math.max(0, Math.min(0.9, -accStage * 0.15));
+  if (Math.random() < missChance) return {dmg:0, mult:1, crit:false, missed:true};
+  const stab = atk.type === mv.type ? 1.5 : 1;
+  const mult = teff(mv.type, def.type);
+  if (mult === 0) return {dmg:0, mult:0, crit:false};
+  const critRate = mv.eff === 'hi_crit' ? 0.2 : 0.0625;
+  const crit = Math.random() < critRate;
+  const rnd  = R(85,100) / 100;
+  const dmg  = Math.max(1, Math.floor(
+    (((2*lvl/5+2)*mv.power*(a/d))/50+2) * stab * mult * (crit?1.5:1) * rnd
+  ));
+  return {dmg, mult, crit};
+}
+
+function makePoke(tmpl, lvl) {
+  lvl = lvl || 5;
+  const sc = 1 + (lvl-1)*0.04;
+  const p = {
+    ...tmpl,
+    level: lvl,
+    maxHp:  Math.floor(tmpl.hp  * sc),
+    currentHp: Math.floor(tmpl.hp * sc),
+    atk: Math.floor(tmpl.atk * sc),
+    def: Math.floor(tmpl.def * sc),
+    spa: Math.floor((tmpl.atk||50) * sc),
+    spd: Math.floor(tmpl.spd * sc),
+    status: null,
+    confused: false,
+    sleepTurns: 0,
+    sleepMax: 0,
+    mods: {atk:0, def:0, spd:0, acc:0},
+    pp: {},
+    xp: 0,
+    xpNext: lvl*20+50,
+    moves: [...(tmpl.moves||[])],
+  };
+  p.moves.forEach(m => { if (MDB[m]) p.pp[m] = MDB[m].pp; });
+  return p;
+}
+
+// =====================================================
+// SCREEN MANAGEMENT
+// =====================================================
+const SCRIDS = {title:'ts', help:'hs', intro:'is', battle:'bs', gameover:'gs', overworld:'ow'};
+function showScreen(name) {
+  Object.entries(SCRIDS).forEach(([k,id]) => {
+    const el = $(id);
+    if (el) el.classList.toggle('hide', k !== name);
+  });
+  S.screen = name;
+  if (name === 'overworld') {
+    setTimeout(enterOverworld, 30);
+  } else {
+    owStopLoop();
+  }
+  // Update boss completion legend in HTP
+  if (name === 'help' && typeof OW !== 'undefined' && OW && OW.bosses) {
+    OW.bosses.forEach((b, i) => {
+      const el = document.getElementById('htp-boss-' + i);
+      if (el) el.textContent = b.beaten ? '✅' : '⬜';
+    });
+    const beaten = OW.bosses ? OW.bosses.filter(b => b.beaten).length : 0;
+    const prog = document.getElementById('htp-boss-progress');
+    if (prog) prog.textContent = beaten + ' / 5 Bosses defeated' + (beaten === 5 ? ' 🏆' : '');
+  }
+  // Show/hide RESUME buttons based on active game state
+  const isActive = typeof OW !== 'undefined' && OW && OW.started;
+  if (name === 'title') {
+    const rb = $('resume-btn');
+    if (rb) rb.style.display = isActive ? 'block' : 'none';
+  }
+  if (name === 'help') {
+    const hr = $('help-resume');
+    if (hr) hr.style.display = isActive ? 'inline-block' : 'none';
+  }
+}
+
+// =====================================================
+// HUD
+// =====================================================
+function updateHUD(who) {
+  const p   = S[who];
+  if (!p) return;
+  const pre = who === 'player' ? 'p' : 'e';
+  const pct = Math.max(0, p.currentHp / p.maxHp);
+  $(pre+'-bar').style.width    = (pct*100)+'%';
+  $(pre+'-bar').className      = 'bfill '+(pct>0.5?'hi':pct>0.25?'mid':'lo');
+  $(pre+'-nums').textContent   = Math.max(0,p.currentHp)+' / '+p.maxHp;
+  $(pre+'-name').textContent   = p.name;
+  $(pre+'-lv').textContent     = 'Lv.'+p.level;
+  const sEl = $(pre+'-status');
+  sEl.innerHTML = p.status
+    ? '<span class="sbadge s-'+p.status+'">'+p.status+'</span>'
+    + (p.confused ? ' <span class="sbadge s-CNF">CNF</span>' : '')
+    : (p.confused ? '<span class="sbadge s-CNF">CNF</span>' : '');
+  if (who === 'player') {
+    const xp = clamp((p.xp / p.xpNext)*100, 0, 100);
+    $('xp-fill').style.width = xp+'%';
+  }
+}
+function updateSprites() {
+  $('p-spr').textContent = S.player ? S.player.emoji : '?';
+  $('e-spr').textContent = S.enemy  ? S.enemy.emoji  : '?';
+}
+
+// =====================================================
+// MENUS
+// =====================================================
+function showAct() {
+  S.phase = 'action';
+  S.busy  = false;
+  $('act-menu').style.display = '';
+  $('mov-menu').style.display = 'none';
+  $('bag-menu').style.display = 'none';
+  $('msg').textContent = 'What will '+S.player.name+' do?';
+}
+function showMov() {
+  S.phase = 'move';
+  $('act-menu').style.display = 'none';
+  $('mov-menu').style.display = '';
+  $('bag-menu').style.display = 'none';
+  buildMovGrid();
+}
+function showBag() {
+  S.phase = 'bag';
+  $('act-menu').style.display = 'none';
+  $('mov-menu').style.display = 'none';
+  $('bag-menu').style.display = '';
+  buildBagGrid();
+}
+function buildMovGrid() {
+  const g = $('mgrid'); g.innerHTML = '';
+  S.player.moves.forEach(nm => {
+    const mv = MDB[nm]; if (!mv) return;
+    const pp = S.player.pp[nm] !== undefined ? S.player.pp[nm] : mv.pp;
+    const b  = document.createElement('button');
+    b.className = 'mbtn';
+    b.disabled  = pp <= 0;
+    b.innerHTML = '<div class="mn">'+nm+'</div>'
+      +'<div class="mm"><span class="mpp">PP '+pp+'/'+mv.pp+'</span>'
+      +'<span class="pt t-'+mv.type+'">'+mv.type+'</span>'
+      +'<span class="mpow">'+(mv.power ? mv.power+'pw' : 'STATUS')+'</span></div>';
+    b.onclick = () => { if (!S.busy) doPlayerMove(nm); };
+    g.appendChild(b);
+  });
+  // If ALL moves are out of PP, add Struggle as fallback
+  const allEmpty = S.player.moves.every(nm => {
+    const mv = MDB[nm]; if (!mv) return true;
+    return (S.player.pp[nm] !== undefined ? S.player.pp[nm] : mv.pp) <= 0;
+  });
+  if (allEmpty) {
+    const b = document.createElement('button');
+    b.className = 'mbtn struggle-btn';
+    b.innerHTML = '<div class="mn">Struggle</div>'
+      +'<div class="mm"><span class="mpp">No PP!</span>'
+      +'<span class="pt t-normal">normal</span>'
+      +'<span class="mpow">40pw</span></div>';
+    b.onclick = () => { if (!S.busy) doPlayerMove('Struggle'); };
+    g.appendChild(b);
+  }
+}
+function buildBagGrid() {
+  const g = $('igrid'); g.innerHTML = '';
+  S.items.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'ibtn';
+    b.disabled  = it.count <= 0;
+    b.innerHTML = '<span class="iem">'+it.emoji+'</span>'
+      +'<div class="iin"><div class="inm">'+it.name+'</div>'
+      +'<div class="ict">'+it.desc+' x'+it.count+'</div></div>';
+    b.onclick = () => { if (!S.busy) doItem(it.id); };
+    g.appendChild(b);
+  });
+}
+
+// =====================================================
+// MESSAGING
+// =====================================================
+async function setMsg(txt, ms) {
+  $('msg').textContent = txt;
+  if (ms) await wait(ms);
+}
+
+// =====================================================
+// ANIMATIONS
+// =====================================================
+async function animAtk(who) {
+  const el = $(who==='player'?'p-mon':'e-mon');
+  el.classList.remove('atkp','atke','shake','faint','wildin');
+  void el.offsetWidth;
+  el.classList.add(who==='player'?'atkp':'atke');
+  await wait(420);
+}
+async function animShake(who) {
+  const el = $(who==='player'?'p-mon':'e-mon');
+  el.classList.remove('shake','atkp','atke');
+  void el.offsetWidth;
+  el.classList.add('shake');
+  await wait(420);
+}
+async function animFaint(who) {
+  const el = $(who==='player'?'p-mon':'e-mon');
+  el.classList.remove('shake','atkp','atke','wildin');
+  void el.offsetWidth;
+  el.classList.add('faint');
+  await wait(720);
+}
+function showDmgNum(who, dmg, mult, crit) {
+  const f = $('bfield');
+  const r = f.getBoundingClientRect();
+  const el = document.createElement('div');
+  el.className = 'dpop '+(crit?'crit':mult>1?'eff':mult<1&&mult>0?'res':'norm');
+  el.textContent = crit ? ('CRIT '+dmg+'!') : (mult===0 ? 'NO EFFECT' : String(dmg));
+  const fx = who==='player' ? r.width*0.18 : r.width*0.60;
+  const fy = who==='player' ? r.height*0.60 : r.height*0.26;
+  el.style.left = fx+'px';
+  el.style.top  = fy+'px';
+  f.appendChild(el);
+  setTimeout(() => el.remove(), 1050);
+}
+function spawnParticles(who) {
+  const c = $('cvs');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const r = c.getBoundingClientRect();
+  c.width  = r.width;
+  c.height = r.height;
+  const cx  = who==='player' ? r.width*0.20 : r.width*0.68;
+  const cy  = who==='player' ? r.height*0.62 : r.height*0.24;
+  const col = who==='player' ? '#ff007f' : '#00f5ff';
+  let frame = 0;
+  const parts = Array.from({length:14}, () => ({
+    x:cx, y:cy,
+    vx:(Math.random()-0.5)*7,
+    vy:(Math.random()-0.9)*8,
+    life:1,
+  }));
+  const loop = () => {
+    ctx.clearRect(0,0,c.width,c.height);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.35; p.life -= 0.055;
+      if (p.life <= 0) return;
+      ctx.save();
+      ctx.globalAlpha = p.life;
+      ctx.fillStyle   = col;
+      ctx.shadowColor = col;
+      ctx.shadowBlur  = 7;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 3*p.life, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 28) requestAnimationFrame(loop);
+    else ctx.clearRect(0,0,c.width,c.height);
+  };
+  loop();
+}
+
+// =====================================================
+// EFFECT / STATUS ENGINE
+// =====================================================
+async function applyEffect(mvEff, targetWho, attackerWho) {
+  if (!mvEff) return;
+  const tgt = S[targetWho];
+  const atk = S[attackerWho];
+
+  // --- Direct SLP (no number suffix) ---
+  if (mvEff === 'SLP') {
+    if (!tgt.status) {
+      tgt.status = 'SLP';
+      tgt.sleepTurns = 0;
+      updateHUD(targetWho);
+      await setMsg(tgt.name+' fell asleep!', 1100);
+    }
+    return;
+  }
+
+  // --- Numbered status: BRN10, PAR30, FRZ10, etc. ---
+  const statMatch = mvEff.match(/^(BRN|PAR|FRZ|PSN)(\d+)$/);
+  if (statMatch) {
+    const st     = statMatch[1];
+    const chance = parseInt(statMatch[2]) / 100;
+    if (!tgt.status && Math.random() < chance) {
+      tgt.status = st;
+      updateHUD(targetWho);
+      const msgs = {BRN:' was burned!', PAR:' is paralyzed!', FRZ:' was frozen solid!', PSN:' was poisoned!'};
+      await setMsg(tgt.name+(msgs[st]||' is affected!'), 1100);
+    }
+    return;
+  }
+
+  // --- Confusion: CON10, CON100 ---
+  const conMatch = mvEff.match(/^CON(\d+)$/);
+  if (conMatch) {
+    const chance = parseInt(conMatch[1]) / 100;
+    if (!tgt.confused && Math.random() < chance) {
+      tgt.confused = true;
+      updateHUD(targetWho);
+      await setMsg(tgt.name+' became confused!', 1000);
+    }
+    return;
+  }
+
+  // --- Stat changes ---
+  if (mvEff === 'def_up')      { atk.mods.def = clamp((atk.mods.def||0)+1,-6,6); await setMsg(atk.name+' Defense rose!', 800); return; }
+  if (mvEff === 'atk_down')    { tgt.mods.atk = clamp((tgt.mods.atk||0)-1,-6,6); await setMsg(tgt.name+' Attack fell!', 800); return; }
+  if (mvEff === 'acc_down')    { tgt.mods.acc = clamp((tgt.mods.acc||0)-1,-6,6); await setMsg(tgt.name+' accuracy fell!', 800); return; }
+  if (mvEff === 'spd_up')      { atk.mods.spd = clamp((atk.mods.spd||0)+1,-6,6); await setMsg(atk.name+' Speed rose!', 800); return; }
+  if (mvEff === 'def_down10')  { if (Math.random() < 0.1) { tgt.mods.def = clamp((tgt.mods.def||0)-1,-6,6); await setMsg(tgt.name+"'s Defense fell!", 800); } return; }
+}
+
+async function applyDoT(who) {
+  const p = S[who];
+  if (!p) return;
+  if (p.status === 'BRN' || p.status === 'PSN') {
+    const dmg = Math.max(1, Math.floor(p.maxHp/8));
+    p.currentHp = Math.max(0, p.currentHp - dmg);
+    updateHUD(who);
+    const lbl = p.status === 'BRN' ? ' is hurt by its burn!' : ' is hurt by poison!';
+    await setMsg(p.name+lbl+' (-'+dmg+')', 1000);
+  }
+}
+
+// =====================================================
+// STATUS CHECK — returns true if mon CAN act
+// =====================================================
+async function checkStatus(who) {
+  const p = S[who];
+
+  // Sleep — duration fixed at infliction (1-3 turns)
+  if (p.status === 'SLP') {
+    if (!p.sleepMax) p.sleepMax = R(1,3);
+    p.sleepTurns = (p.sleepTurns||0) + 1;
+    if (p.sleepTurns > p.sleepMax) {
+      p.status = null; p.sleepTurns = 0; p.sleepMax = 0;
+      updateHUD(who);
+      await setMsg(p.name+' woke up!', 1000);
+      return true;
+    }
+    await setMsg(p.name+' is fast asleep! ('+p.sleepTurns+'/'+p.sleepMax+')', 1000);
+    return false;
+  }
+
+  // Frozen
+  if (p.status === 'FRZ') {
+    if (Math.random() < 0.2) {
+      p.status = null;
+      updateHUD(who);
+      await setMsg(p.name+' thawed out!', 1000);
+      return true;
+    }
+    await setMsg(p.name+' is frozen solid!', 1000);
+    return false;
+  }
+
+  // Paralysis — 25% skip; 15% natural recovery
+  if (p.status === 'PAR') {
+    if (Math.random() < 0.15) {
+      p.status = null;
+      updateHUD(who);
+      await setMsg(p.name+' recovered from paralysis!', 900);
+      return true;
+    }
+    if (Math.random() < 0.25) {
+      await setMsg(p.name+' is paralyzed and cannot move!', 1000);
+      return false;
+    }
+  }
+
+  // Confusion — check BEFORE letting them act
+  if (p.confused) {
+    // Wear off first
+    if (Math.random() < 0.33) {
+      p.confused = false;
+      updateHUD(who);
+      await setMsg(p.name+' snapped out of confusion!', 800);
+      return true;
+    }
+    // Hurt itself
+    if (Math.random() < 0.5) {
+      const selfDmg = Math.max(1, Math.floor(p.maxHp/8));
+      p.currentHp  = Math.max(0, p.currentHp - selfDmg);
+      showDmgNum(who, selfDmg, 1, false);
+      updateHUD(who);
+      await setMsg(p.name+' hurt itself in confusion! (-'+selfDmg+')', 1100);
+      return false;
+    }
+  }
+
+  return true;
+}
+
+// =====================================================
+// PLAYER MOVE
+// =====================================================
+async function doPlayerMove(moveName) {
+  if (S.busy) return;
+  S.busy  = true;
+  S.phase = 'animating';
+  $('mov-menu').style.display = 'none';
+  $('act-menu').style.display = 'none';
+
+  // Status check
+  const canAct = await checkStatus('player');
+  if (!canAct) {
+    // DoT fires once at end of enemy turn — do not double-apply here
+    if (S.player.currentHp <= 0) { await doFaint('player'); return; }
+    await doEnemyTurn();
+    return;
+  }
+
+  const mv = MDB[moveName];
+  if (!mv) { showAct(); return; }
+  // Struggle: no PP deduction; after move, player takes 1/4 maxHp recoil
+  const isStruggle = moveName === 'Struggle';
+  // Server-side PP guard — block if PP is 0 (UI should prevent, but safety net)
+  if (!isStruggle && S.player.pp[moveName] !== undefined && S.player.pp[moveName] <= 0) {
+    showAct(); S.busy = false; return;
+  }
+  if (!isStruggle) S.player.pp[moveName] = Math.max(0, (S.player.pp[moveName] !== undefined ? S.player.pp[moveName] : mv.pp) - 1);
+  S.stats.turns++;
+
+  await setMsg(S.player.name+' used '+moveName+'!', 200);
+  await animAtk('player');
+
+  if (mv.power > 0) {
+    const {dmg, mult, crit, missed} = calcDmg(S.player, S.enemy, moveName);
+    if (missed) {
+      await setMsg(S.player.name+"'s attack missed!", 1000);
+    } else if (mult === 0) {
+      await setMsg('It had no effect!', 1000);
+    } else {
+      S.enemy.currentHp = Math.max(0, S.enemy.currentHp - dmg);
+      S.stats.dmg += dmg;
+      showDmgNum('enemy', dmg, mult, crit);
+      spawnParticles('enemy');
+      await animShake('enemy');
+      updateHUD('enemy');
+      if (crit) await setMsg('Critical hit!', 800);
+      if (mult > 1) await setMsg("It's super effective!!", 900);
+      else if (mult < 1 && mult > 0) await setMsg("It's not very effective...", 900);
+      await applyEffect(mv.eff, 'enemy', 'player');
+    }
+    if (!missed && S.enemy.currentHp <= 0) { await doFaint('enemy'); return; }
+  } else {
+    // Status move
+    await applyEffect(mv.eff, 'enemy', 'player');
+  }
+
+  // Struggle recoil: player takes 1/4 maxHp after using Struggle
+  if (isStruggle) {
+    const recoil = Math.max(1, Math.floor(S.player.maxHp / 4));
+    S.player.currentHp = Math.max(0, S.player.currentHp - recoil);
+    updateHUD('player');
+    await setMsg(S.player.name+' is hurt by recoil! (-'+recoil+')', 900);
+    if (S.player.currentHp <= 0) { await doFaint('player'); return; }
+  }
+  await wait(300);
+  await doEnemyTurn();
+}
+
+// =====================================================
+// ENEMY TURN
+// =====================================================
+async function doEnemyTurn() {
+  const e = S.enemy;
+  if (!e || e.currentHp <= 0) { showAct(); return; }
+
+  const canAct = await checkStatus('enemy');
+  if (!canAct) {
+    await applyDoT('enemy');
+    if (e.currentHp <= 0) { await doFaint('enemy'); return; }
+    await applyDoT('player');
+    if (S.player.currentHp <= 0) { await doFaint('player'); return; }
+    showAct(); return;
+  }
+
+  // Pick move — prefer high-damage type-effective moves; occasionally use status
+  const avail = e.moves.filter(m => MDB[m] && (e.pp[m] !== undefined ? e.pp[m] : MDB[m].pp) > 0);
+  if (!avail.length) {
+    // Use Struggle when all PP depleted
+    const recoil = Math.max(1, Math.floor(e.maxHp / 4));
+    const sdmg   = Math.max(1, Math.floor(((2*(e.level||5)/5+2)*40*(e.atk/Math.max(1,S.player.def)))/50+2));
+    await setMsg(e.name+' used Struggle!', 800);
+    await animAtk('enemy');
+    S.player.currentHp = Math.max(0, S.player.currentHp - sdmg);
+    showDmgNum('player', sdmg, 1, false);
+    updateHUD('player');
+    e.currentHp = Math.max(0, e.currentHp - recoil);
+    updateHUD('enemy');
+    await setMsg(e.name+' is hurt by recoil! (-'+recoil+')', 900);
+    if (S.player.currentHp <= 0) { await doFaint('player'); return; }
+    if (e.currentHp <= 0) { await doFaint('enemy'); return; }
+    showAct(); return;
+  }
+  const dmgMoves = avail.filter(m => MDB[m].power > 0);
+  const stMoves  = avail.filter(m => !MDB[m].power);
+  let chosen;
+  if (dmgMoves.length && (Math.random() < 0.8 || !stMoves.length)) {
+    chosen = dmgMoves.reduce((best, m) => {
+      const score = MDB[m].power * teff(MDB[m].type, S.player.type);
+      const bscore= MDB[best].power * teff(MDB[best].type, S.player.type);
+      return score > bscore ? m : best;
+    }, dmgMoves[0]);
+  } else {
+    chosen = stMoves[R(0, stMoves.length-1)];
+  }
+
+  const mv = MDB[chosen];
+  e.pp[chosen] = Math.max(0, (e.pp[chosen] !== undefined ? e.pp[chosen] : mv.pp) - 1);
+  await setMsg(e.name+' used '+chosen+'!', 200);
+  await animAtk('enemy');
+
+  if (mv.power > 0) {
+    const {dmg, mult, crit, missed} = calcDmg(e, S.player, chosen);
+    if (missed) {
+      await setMsg(e.name+"'s attack missed!", 1000);
+    } else if (mult === 0) {
+      await setMsg('It had no effect!', 1000);
+    } else {
+      S.player.currentHp = Math.max(0, S.player.currentHp - dmg);
+      showDmgNum('player', dmg, mult, crit);
+      spawnParticles('player');
+      await animShake('player');
+      updateHUD('player');
+      if (crit) await setMsg('Critical hit!', 800);
+      if (mult > 1) await setMsg("It's super effective!!", 900);
+      else if (mult < 1 && mult > 0) await setMsg("Not very effective...", 900);
+      await applyEffect(mv.eff, 'player', 'enemy');
+    }
+    if (!missed && S.player.currentHp <= 0) { await doFaint('player'); return; }
+  } else {
+    await applyEffect(mv.eff, 'player', 'enemy');
+  }
+
+  await applyDoT('enemy');
+  if (e.currentHp <= 0) { await doFaint('enemy'); return; }
+  await applyDoT('player');
+  if (S.player.currentHp <= 0) { await doFaint('player'); return; }
+  await wait(300);
+  showAct();
+}
+
+// =====================================================
+// FAINT
+// =====================================================
+async function doFaint(who) {
+  await setMsg(S[who].name+' fainted!', 200);
+  await animFaint(who);
+  await wait(400);
+
+  if (who === 'enemy') {
+    // In OW mode wonBattles is managed by returnToOverworld from boss node state
+    if (!(typeof OW !== 'undefined' && OW && OW.returnFromBattle && OW.battleSource === 'boss')) {
+      S.wonBattles++;
+    }
+    const xp = R(25,70) * (S.enemy.level||5);
+    S.player.xp    += xp;
+    S.stats.exp    += xp;
+    await setMsg(S.player.name+' gained '+xp+' EXP!', 1200);
+    updateHUD('player');
+
+    // Level up?
+    while (S.player.xp >= S.player.xpNext) {
+      S.player.xp     -= S.player.xpNext;
+      S.player.level++;
+      S.player.xpNext  = S.player.level*20+50;
+      const hpBonus    = R(2,5);
+      S.player.maxHp  += hpBonus;
+      S.player.currentHp += hpBonus;
+      S.player.atk    += R(1,3);
+      S.player.def    += R(1,3);
+      S.player.spa    += R(1,3);
+      S.player.spd    += R(1,2);
+      updateHUD('player');
+      await setMsg(S.player.name+' grew to Lv.'+S.player.level+'! HP +'+hpBonus+' | All stats up!', 1500);
+    }
+
+    S.wildCount++;
+    // In overworld mode, always return to map after any win
+    if (typeof OW !== 'undefined' && OW && OW.returnFromBattle) {
+      endGame('win');
+    } else if (S.wildCount < 5) {
+      await wait(600);
+      await startWild();
+    } else {
+      endGame('win');
+    }
+  } else {
+    endGame('lose');
+  }
+}
+
+// =====================================================
+// ITEM USE
+// =====================================================
+async function doItem(id) {
+  if (S.busy) return;
+  const it = S.items.find(i => i.id === id);
+  if (!it || it.count <= 0) return;
+  S.busy  = true;
+  S.phase = 'animating';
+  $('bag-menu').style.display = 'none';
+  $('act-menu').style.display = 'none';
+  // Pre-use validity checks — refund and abort if item would do nothing
+  const p = S.player;
+  if ((id === 'potion' || id === 'super_potion' || id === 'revive') && p.currentHp >= p.maxHp) {
+    await setMsg('HP is already full!', 900);
+    S.busy = false; showAct(); return;
+  }
+  if (id === 'ether') {
+    const needsPP = p.moves.some(m => MDB[m] && p.pp[m] < MDB[m].pp);
+    if (!needsPP) {
+      await setMsg('All PP is already full!', 900);
+      S.busy = false; showAct(); return;
+    }
+  }
+
+  it.count--;
+
+  if (id === 'potion') {
+    S.stats.items++;
+    const h = Math.min(20, p.maxHp - p.currentHp);
+    p.currentHp += h;
+    await setMsg('Used Potion! '+p.name+' recovered '+h+' HP!', 1200);
+  } else if (id === 'super_potion') {
+    S.stats.items++;
+    const h = Math.min(50, p.maxHp - p.currentHp);
+    p.currentHp += h;
+    await setMsg('Used Super Potion! Recovered '+h+' HP!', 1200);
+  } else if (id === 'revive') {
+    S.stats.items++;
+    p.currentHp = p.maxHp;
+    await setMsg('Used Revive! '+p.name+' is fully restored!', 1200);
+  } else if (id === 'antidote') {
+    if (S.player.status === 'PSN' || S.player.status === 'BRN') {
+      S.stats.items++;
+      S.player.status = null;
+      updateHUD('player');
+      await setMsg('Antidote used! Status cured!', 1200);
+    } else {
+      it.count++; // refund — no status to cure
+      await setMsg('No curable status condition!', 900);
+      S.busy = false;
+      showAct();
+      return;
+    }
+  } else if (id === 'ether') {
+    S.stats.items++;
+    p.moves.forEach(m => { if (MDB[m]) p.pp[m] = MDB[m].pp; });
+    await setMsg('Ether used! All PP restored!', 1200);
+  }
+  updateHUD('player');
+  await doEnemyTurn();
+}
+
+// =====================================================
+// RUN
+// =====================================================
+async function doRun() {
+  if (S.busy) return;
+  // Cannot run from boss battles
+  if (S.enemy && S.enemy.isBoss) {
+    await setMsg('Cannot flee from a Boss battle!', 1200);
+    return;
+  }
+  S.busy  = true;
+  S.phase = 'animating';
+  $('act-menu').style.display = 'none';
+  // Escape chance: base 50%, +2% per SPD point above enemy
+  const _spdMM = s => s >= 0 ? (2+s)/2 : 2/(2-s);
+  const _effSpd = (S.player.spd||50) * _spdMM(S.player.mods?.spd||0);
+  const escapeBonus = Math.max(0, (_effSpd - (S.enemy.spd||50)) * 0.02);
+  const escapeChance = Math.min(0.9, 0.5 + escapeBonus);
+  if (Math.random() < escapeChance) {
+    await setMsg('Got away safely!', 1200);
+    endGame('ran');
+  } else {
+    await setMsg('Cannot escape!', 1000);
+    await doEnemyTurn();
+  }
+}
+
+// =====================================================
+// WILD BATTLE
+// =====================================================
+async function startWild() {
+  // encounter flash
+  const fl = document.createElement('div');
+  fl.className = 'flash';
+  document.body.appendChild(fl);
+  setTimeout(() => fl.remove(), 700);
+  await wait(300);
+
+  const tmpl = WILD[R(0, WILD.length-1)];
+  const lvl  = Math.min(50, (typeof OW !== 'undefined' && OW && OW.returnFromBattle)
+    ? Math.max(3, (S.player ? S.player.level : 5) - 1 + R(0,2))
+    : 3 + (S.wildCount*2) + R(0,3));
+  S.enemy    = makePoke(tmpl, lvl);
+
+  const eEl = $('e-mon');
+  eEl.classList.remove('faint','shake','atkp','atke','wildin');
+  void eEl.offsetWidth;
+  eEl.classList.add('wildin');
+
+  updateSprites();
+  updateHUD('player');
+  updateHUD('enemy');
+  const isOW = typeof OW !== 'undefined' && OW && OW.returnFromBattle;
+  const waveMsg = isOW
+    ? 'A wild '+S.enemy.name+' (Lv.'+S.enemy.level+') appeared!'
+    : '[ WAVE '+(S.wildCount+1)+'/5 ] A wild '+S.enemy.name+' (Lv.'+S.enemy.level+') appeared!';
+  await setMsg(waveMsg, 1500);
+  showAct();
+}
+
+// =====================================================
+// GAME OVER
+// =====================================================
+function endGame(result) {
+  if (typeof OW !== 'undefined' && OW && OW.returnFromBattle) {
+    returnToOverworld(result);  // 'win', 'lose', or 'ran'
+    return;
+  }
+  const D = {
+    win:  {title:'VICTORY!',    cls:'go-win',  msg:'All 5 Bosses defeated! The Neon Grid is reclaimed — you are the Champion!'},
+    lose: {title:'DEFEATED',    cls:'go-lose', msg:S.player.name+' could not continue. The grid falls to darkness...'},
+    ran:  {title:'FLED!',       cls:'go-ran',  msg:'You escaped the encounter. The grid remains in danger...'},
+  };
+  const d = D[result];
+  $('go-title').textContent  = d.title;
+  $('go-title').className    = 'go-title '+d.cls;
+  $('go-msg').textContent    = d.msg;
+  $('st-bat').textContent    = S.wonBattles+' / 5';
+  $('st-trn').textContent    = S.stats.turns;
+  $('st-dmg').textContent    = S.stats.dmg;
+  $('st-itm').textContent    = S.stats.items;
+  $('st-exp').textContent    = S.stats.exp;
+  const goOwBtn = $('btn-go-ow');
+  if (goOwBtn) goOwBtn.style.display = 'none';
+  showScreen('gameover');
+}
+
+// =====================================================
+// INTRO SEQUENCE
+// =====================================================
+let introIdx = 0;
+function buildIntroDots() {
+  const pg = $('intro-prog');
+  pg.innerHTML = '';
+  INTRO_LINES.forEach((_,i) => {
+    const d = document.createElement('div');
+    d.className = 'ip-dot'+(i===0?' active':'');
+    pg.appendChild(d);
+  });
+}
+function setIntroDot(i) {
+  document.querySelectorAll('.ip-dot').forEach((d,j) => d.classList.toggle('active', j===i));
+}
+function startIntro() {
+  introIdx = 0;
+  buildIntroDots();
+  $('intro-msg').textContent = INTRO_LINES[0];
+  showScreen('intro');
+}
+$('intro-btn').onclick = () => {
+  introIdx++;
+  if (introIdx < INTRO_LINES.length) {
+    $('intro-msg').textContent = INTRO_LINES[introIdx];
+    setIntroDot(introIdx);
+  } else {
+    beginBattle();
+  }
+};
+
+// =====================================================
+// BEGIN BATTLE
+// =====================================================
+function beginBattle() {
+  resetState();
+  owReset();
+  S.player = makePoke(selectedStarter, 5);
+  // Carry starter items
+  S.items = ITEMS_INIT.map(i => ({...i}));
+  showScreen('overworld');
+}
+
+// =====================================================
+// STARTER GRID
+// =====================================================
+function buildStarters() {
+  const g = $('pgrid'); g.innerHTML = '';
+  POKEDEX.forEach(p => {
+    const c = document.createElement('div');
+    c.className = 'pcard';
+    c.innerHTML = '<span class="pe">'+p.emoji+'</span>'
+      +'<div class="pn">'+p.name+'</div>'
+      +'<span class="pt t-'+p.type+'">'+p.type+'</span>';
+    c.onclick = () => {
+      document.querySelectorAll('.pcard').forEach(x => x.classList.remove('sel'));
+      c.classList.add('sel');
+      selectedStarter = p;
+      $('start-btn').disabled = false;
+    };
+    g.appendChild(c);
+  });
+}
+
+// =====================================================
+// EVENTS
+// =====================================================
+$('start-btn').onclick    = () => { if (selectedStarter) startIntro(); };
+$('help-btn').onclick     = () => showScreen('help');
+$('resume-btn').onclick   = () => { if (OW && OW.started) showScreen('overworld'); };
+$('help-back').onclick    = () => showScreen('title');
+$('help-resume').onclick  = () => { if (OW && OW.started) showScreen('overworld'); };
+$('btn-fight').onclick    = () => { if (!S.busy) showMov(); };
+$('btn-bag').onclick      = () => { if (!S.busy) showBag(); };
+$('btn-run').onclick      = () => doRun();
+$('btn-bk-mov').onclick   = () => { if (!S.busy) showAct(); };
+$('btn-bk-bag').onclick   = () => { if (!S.busy) showAct(); };
+$('btn-go-ow') && ($('btn-go-ow').onclick = () => {
+  showScreen('overworld');
+});
+$('btn-again').onclick    = () => {
+  selectedStarter = null;
+  document.querySelectorAll('.pcard').forEach(c => c.classList.remove('sel'));
+  $('start-btn').disabled = true;
+  if (typeof OW !== 'undefined' && OW) { OW.returnFromBattle = false; OW.started = false; }
+  showScreen('title');
+};
+$('btn-go-help').onclick  = () => showScreen('help');
+
+document.addEventListener('keydown', e => {
+  if (S.screen === 'battle' && !S.busy) {
+    if (S.phase === 'action') {
+      if (e.key==='z'||e.key==='Z'||e.key==='Enter') $('btn-fight').click();
+      if (e.key==='x'||e.key==='X') $('btn-bag').click();
+      if (e.key==='Escape') $('btn-run').click();
+    }
+    if (S.phase==='move'  && (e.key==='Escape'||e.key==='Backspace')) $('btn-bk-mov').click();
+    if (S.phase==='bag'   && (e.key==='Escape'||e.key==='Backspace')) $('btn-bk-bag').click();
+  }
+  if (S.screen==='intro'  && (e.key==='z'||e.key==='Z'||e.key==='Enter')) $('intro-btn').click();
+  if (S.screen==='help'   && (e.key==='Escape')) $('help-back').click();
+});
+
+// =====================================================
+// INIT
+// =====================================================
+resetState();
+buildStarters();
+
+// =====================================================
+// OVERWORLD ENGINE
+// =====================================================
+
+// ── MAP CONSTANTS ──
+const OW_COLS = 20, OW_ROWS = 15;
+const TILE = 44; // px per tile on main canvas
+const MINI_TW = Math.floor(100/OW_COLS), MINI_TH = Math.floor(80/OW_ROWS);
+
+// Terrain IDs
+const T = { PATH:0, GRASS:1, FOREST:2, WATER:3, CAVE:4, TOWN:5, WALL:6 };
+
+const TERRAIN_COLOR = {
+  [T.PATH]:   '#1a1f30',
+  [T.GRASS]:  '#0a2a10',
+  [T.FOREST]: '#051a08',
+  [T.WATER]:  '#050e2a',
+  [T.CAVE]:   '#1a1015',
+  [T.TOWN]:   '#16161e',
+  [T.WALL]:   '#0a0a12',
+};
+const TERRAIN_BORDER = {
+  [T.PATH]:   '#2a3050',
+  [T.GRASS]:  '#155220',
+  [T.FOREST]: '#0a3012',
+  [T.WATER]:  '#0a2060',
+  [T.CAVE]:   '#3a1028',
+  [T.TOWN]:   '#303050',
+  [T.WALL]:   '#181828',
+};
+const TERRAIN_EMOJI = {
+  [T.GRASS]:  ['🌿','🌾','🍃'],
+  [T.FOREST]: ['🌲','🌳','🍀'],
+  [T.WATER]:  ['💧','🌊','~'],
+  [T.CAVE]:   ['⛏','🪨',''],
+  [T.TOWN]:   ['🏠','⚡','💊'],
+  [T.WALL]:   ['█'],
+};
+
+const ENCOUNTER_TILES = new Set([T.GRASS, T.FOREST, T.CAVE]);
+const ENCOUNTER_RATE  = { [T.GRASS]:0.18, [T.FOREST]:0.25, [T.CAVE]:0.30 };
+const WALKABLE = new Set([T.PATH, T.GRASS, T.FOREST, T.CAVE, T.TOWN]);
+
+// ── PROCEDURAL MAP GENERATION ──
+// Every new game generates a unique random world via cellular automata.
+
+// Mulberry32 seeded PRNG
+function makePRNG(seed) {
+  let s = seed >>> 0;
+  return function() {
+    s += 0x6D2B79F5;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// BFS reachability from (sc,sr) through walkSet tiles
+function bfsReachable(grid, sc, sr, walkSet) {
+  const ROWS = grid.length, COLS = grid[0].length;
+  const vis = Array.from({length:ROWS}, () => new Uint8Array(COLS));
+  const queue = [[sc, sr]]; vis[sr][sc] = 1;
+  const reached = new Set();
+  while (queue.length) {
+    const [c, r] = queue.shift();
+    reached.add(r * COLS + c);
+    for (const [dc,dr] of [[0,-1],[0,1],[-1,0],[1,0]]) {
+      const nc=c+dc, nr=r+dr;
+      if (nc<0||nc>=COLS||nr<0||nr>=ROWS||vis[nr][nc]||!walkSet.has(grid[nr][nc])) continue;
+      vis[nr][nc]=1; queue.push([nc,nr]);
+    }
+  }
+  return reached;
+}
+
+// Fisher-Yates shuffle with rng
+function shuffleArr(arr, rng) {
+  for (let i=arr.length-1;i>0;i--) {
+    const j = Math.floor(rng()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+// Cellular-automata terrain generator
+function generateMap(rng) {
+  const ROWS = OW_ROWS, COLS = OW_COLS;
+  const WALK_SET = new Set([0,1,2,4,5]);
+
+  // Start with all walls
+  const grid = Array.from({length:ROWS}, () => new Array(COLS).fill(6));
+
+  // Fixed town zone (top-left 3x3) + exit corridors
+  for (let r=1;r<=3;r++) for (let c=1;c<=3;c++) grid[r][c] = 5;
+  grid[2][4]=0; grid[3][4]=0;
+  grid[4][1]=0; grid[4][2]=0; grid[4][3]=0; grid[4][4]=0;
+
+  // Random terrain noise for the rest
+  for (let r=1;r<ROWS-1;r++) {
+    for (let c=1;c<COLS-1;c++) {
+      if (r<=4 && c<=4) continue;
+      const v = rng();
+      if      (v < 0.13) grid[r][c] = 6;
+      else if (v < 0.28) grid[r][c] = 1;
+      else if (v < 0.42) grid[r][c] = 2;
+      else if (v < 0.50) grid[r][c] = 4;
+      else if (v < 0.58) grid[r][c] = 3;
+      else               grid[r][c] = 0;
+    }
+  }
+
+  // Cellular automata smoothing (4 passes)
+  function smooth(g) {
+    const ng = g.map(row => [...row]);
+    for (let r=1;r<ROWS-1;r++) {
+      for (let c=1;c<COLS-1;c++) {
+        if (r<=4 && c<=4) continue;
+        let walls=0, waters=0;
+        for (let dr=-1;dr<=1;dr++) for (let dc=-1;dc<=1;dc++) {
+          if (dr===0&&dc===0) continue;
+          const nr=r+dr, nc=c+dc;
+          if (nr<0||nr>=ROWS||nc<0||nc>=COLS) { walls++; continue; }
+          if (g[nr][nc]===6) walls++;
+          if (g[nr][nc]===3) waters++;
+        }
+        if      (walls  >= 5) ng[r][c] = 6;
+        else if (waters >= 5) ng[r][c] = 3;
+        else if (g[r][c]===6 && walls  < 3) ng[r][c] = 0;
+        else if (g[r][c]===3 && waters < 3) ng[r][c] = 0;
+      }
+    }
+    return ng;
+  }
+  let g = grid;
+  for (let i=0;i<4;i++) g = smooth(g);
+
+  // Re-stamp town zone (smoothing may corrupt it)
+  for (let r=1;r<=3;r++) for (let c=1;c<=3;c++) g[r][c] = 5;
+  g[2][4]=0; g[3][4]=0;
+  g[4][1]=0; g[4][2]=0; g[4][3]=0; g[4][4]=0;
+
+  // Connectivity repair: BFS + L-shaped corridor carve
+  for (let attempt=0;attempt<10;attempt++) {
+    const reached = bfsReachable(g, 2, 2, WALK_SET);
+    let isolated = null;
+    outer: for (let r=1;r<ROWS-1;r++) {
+      for (let c=1;c<COLS-1;c++) {
+        if (WALK_SET.has(g[r][c]) && !reached.has(r*COLS+c)) { isolated={r,c}; break outer; }
+      }
+    }
+    if (!isolated) break;
+    let best=null, bestD=99999;
+    for (const key of reached) {
+      const tr=Math.floor(key/COLS), tc=key%COLS;
+      const d=Math.abs(tc-isolated.c)+Math.abs(tr-isolated.r);
+      if (d<bestD){bestD=d;best={tc,tr};}
+    }
+    if (best) {
+      let cc=isolated.c, cr=isolated.r;
+      while (cc!==best.tc) { if (!WALK_SET.has(g[cr][cc])) g[cr][cc]=0; cc+=cc<best.tc?1:-1; }
+      while (cr!==best.tr) { if (!WALK_SET.has(g[cr][cc])) g[cr][cc]=0; cr+=cr<best.tr?1:-1; }
+    }
+  }
+
+  return g;
+}
+
+// Collect valid placement tiles (walkable, non-town, non-border)
+function getPlaceable(grid) {
+  const cells = [];
+  for (let r=2;r<OW_ROWS-1;r++) {
+    for (let c=2;c<OW_COLS-1;c++) {
+      if ([0,1,2,4].includes(grid[r][c]) && !(r<=3&&c<=3)) cells.push({c,r});
+    }
+  }
+  return cells;
+}
+
+// Place 5 bosses: spread far apart, far from town
+function placeBosses(cells, rng) {
+  const sorted = [...cells].sort((a,b) =>
+    (Math.abs(b.c-2)+Math.abs(b.r-2)) - (Math.abs(a.c-2)+Math.abs(a.r-2))
+  );
+  const chosen = [];
+  const MIN_SEP = 5;
+  for (const cell of sorted) {
+    if (chosen.length >= 5) break;
+    if (!chosen.some(o => Math.abs(o.c-cell.c)+Math.abs(o.r-cell.r) < MIN_SEP)) chosen.push(cell);
+  }
+  // Fallback: fill remaining from shuffled pool
+  if (chosen.length < 5) {
+    const rem = shuffleArr(cells.filter(c => !chosen.some(o=>o.c===c.c&&o.r===c.r)), rng);
+    for (const cell of rem) { if (chosen.length>=5) break; chosen.push(cell); }
+  }
+  shuffleArr(chosen, rng);
+  return chosen.slice(0,5).map((cell,idx) => ({col:cell.c, row:cell.r, beaten:false, idx}));
+}
+
+// Scatter items on random walkable tiles (avoid boss positions)
+function placeItems(cells, bossNodes, rng) {
+  const bossSet = new Set(bossNodes.map(b => b.row*100+b.col));
+  const pool = shuffleArr(cells.filter(c => !bossSet.has(c.r*100+c.c)), rng);
+  const ITEM_DEFS = [
+    {id:'potion',          name:'Potion',       emoji:'\ud83e\uddea'},
+    {id:'potion',          name:'Potion',       emoji:'\ud83e\uddea'},
+    {id:'potion',          name:'Potion',       emoji:'\ud83e\uddea'},
+    {id:'potion',          name:'Potion',       emoji:'\ud83e\uddea'},
+    {id:'super_potion',    name:'Super Potion', emoji:'\ud83d\udc8a'},
+    {id:'super_potion',    name:'Super Potion', emoji:'\ud83d\udc8a'},
+    {id:'antidote',        name:'Antidote',     emoji:'\ud83c\udf3f'},
+    {id:'antidote',        name:'Antidote',     emoji:'\ud83c\udf3f'},
+    {id:'ether',           name:'Ether',        emoji:'\u2728'},
+    {id:'ether',           name:'Ether',        emoji:'\u2728'},
+    {id:'ether',           name:'Ether',        emoji:'\u2728'},
+    {id:'ether',           name:'Ether',        emoji:'\u2728'},
+    {id:'skill_shard_atk', name:'ATK Shard',    emoji:'\u2694\ufe0f'},
+    {id:'skill_shard_def', name:'DEF Shard',    emoji:'\ud83d\udee1\ufe0f'},
+    {id:'skill_shard_spd', name:'SPD Shard',    emoji:'\ud83d\udca8'},
+  ];
+  return ITEM_DEFS.map((itm,i) => ({
+    col:  pool[i % pool.length].c,
+    row:  pool[i % pool.length].r,
+    item: {...itm, count:1},
+    picked: false,
+  }));
+}
+
+// World state — rebuilt on every new game
+let RAW_MAP           = null;
+let BOSS_NODES        = null;
+let ITEM_PICKUPS_INIT = null;
+
+function generateWorld() {
+  const seed = ((Date.now() >>> 0) ^ (Math.random() * 0xFFFFFFFF >>> 0)) >>> 0;
+  const rng  = makePRNG(seed);
+  RAW_MAP           = generateMap(rng);
+  const placeable   = getPlaceable(RAW_MAP);
+  BOSS_NODES        = placeBosses(placeable, rng);
+  ITEM_PICKUPS_INIT = placeItems(placeable, BOSS_NODES, rng);
+}
+
+// Town / Pokécenter
+const TOWN_COLS = [1,2,3];
+const TOWN_ROWS = [1,2,3];
+const POKECENTER_COL = 2, POKECENTER_ROW = 2;
+
+// ── OW STATE ──
+let OW = {
+  px:2, py:2,            // player col, row
+  fog: null,             // 2D bool array revealed[row][col]
+  items: [],             // clone of ITEM_PICKUPS_INIT
+  bosses: [],            // clone of BOSS_NODES
+  healUsed: false,
+  steps: 0,
+  moving: false,
+  returnFromBattle: false,
+  battleSource: null,    // 'wild'|'boss'
+  bossIdx: null,
+  pendingEncounter: false,
+};
+
+function owReset() {
+  // Generate a fresh random world every new game
+  generateWorld();
+
+  OW.px = 2; OW.py = 2;
+  OW.fog = Array.from({length:OW_ROWS}, () => new Array(OW_COLS).fill(false));
+  OW.items  = ITEM_PICKUPS_INIT.map(i => ({...i, item:{...i.item}}));
+  OW.bosses = BOSS_NODES.map(b => ({...b}));
+  OW.healUsed = false;
+  OW.steps = 0;
+  OW.moving = false;
+  OW.returnFromBattle = false;
+  OW.battleSource = null;
+  OW.bossIdx = null;
+  OW.pendingEncounter = false;
+  revealFog(OW.px, OW.py, 2);
+}
+
+function revealFog(cx, cy, radius) {
+  for (let r = cy - radius; r <= cy + radius; r++) {
+    for (let c = cx - radius; c <= cx + radius; c++) {
+      if (r >= 0 && r < OW_ROWS && c >= 0 && c < OW_COLS) {
+        OW.fog[r][c] = true;
+      }
+    }
+  }
+}
+
+// ── CANVAS SETUP ──
+let owCanvas, owCtx, mmCanvas, mmCtx;
+let owCW, owCH;
+
+function owSetupCanvas() {
+  owCanvas = document.getElementById('ow-canvas');
+  mmCanvas = document.getElementById('minimap');
+  owCtx    = owCanvas.getContext('2d');
+  mmCtx    = mmCanvas.getContext('2d');
+
+  const dpr  = window.devicePixelRatio || 1;
+  const wrap = document.getElementById('ow-canvas-wrap');
+  owCW = wrap.clientWidth  || 750;
+  owCH = wrap.clientHeight || 420;
+
+  // Scale canvas for crisp rendering on hi-DPI screens
+  owCanvas.width  = owCW * dpr;
+  owCanvas.height = owCH * dpr;
+  owCanvas.style.width  = owCW + 'px';
+  owCanvas.style.height = owCH + 'px';
+  owCtx.scale(dpr, dpr);
+
+  // Minimap: fixed 100x80 logical, scaled for DPR
+  mmCanvas.width  = 100 * dpr;
+  mmCanvas.height = 80  * dpr;
+  mmCanvas.style.width  = '100px';
+  mmCanvas.style.height = '80px';
+  mmCtx.scale(dpr, dpr);
+
+  // Disable anti-aliasing on both
+  owCtx.imageSmoothingEnabled = false;
+  mmCtx.imageSmoothingEnabled = false;
+}
+
+// ── DRAW ──
+// Terrain fill patterns (drawn with canvas shapes, not emoji — crisp at any DPR)
+const TERRAIN_PATTERNS = {
+  [T.PATH]:   (ctx,sx,sy,t) => {
+    ctx.fillStyle = '#1e2540'; ctx.fillRect(sx,sy,t,t);
+    ctx.strokeStyle = '#2a3560'; ctx.lineWidth = 1;
+    ctx.strokeRect(sx+0.5,sy+0.5,t-1,t-1);
+    // dashed centre line
+    ctx.strokeStyle = 'rgba(0,245,255,0.12)'; ctx.lineWidth = 1;
+    ctx.setLineDash([2,4]);
+    ctx.beginPath(); ctx.moveTo(sx+t/2,sy+2); ctx.lineTo(sx+t/2,sy+t-2); ctx.stroke();
+    ctx.setLineDash([]);
+  },
+  [T.GRASS]: (ctx,sx,sy,t) => {
+    ctx.fillStyle = '#0d2e14'; ctx.fillRect(sx,sy,t,t);
+    ctx.strokeStyle = '#1a5a26'; ctx.lineWidth = 0.5;
+    ctx.strokeRect(sx+0.5,sy+0.5,t-1,t-1);
+    // grass blades
+    ctx.strokeStyle = '#1f7a30'; ctx.lineWidth = 1.5;
+    const seed = (sx*3+sy*7)%5;
+    for(let i=0;i<3;i++){
+      const bx = sx+4+i*8+(seed*2);
+      ctx.beginPath(); ctx.moveTo(bx,sy+t-4); ctx.quadraticCurveTo(bx-2,sy+t-10,bx+1,sy+t-14); ctx.stroke();
+    }
+  },
+  [T.FOREST]: (ctx,sx,sy,t) => {
+    ctx.fillStyle = '#071a0a'; ctx.fillRect(sx,sy,t,t);
+    ctx.strokeStyle = '#0e3a14'; ctx.lineWidth = 0.5;
+    ctx.strokeRect(sx+0.5,sy+0.5,t-1,t-1);
+    // tree shape
+    const tx2 = sx+t/2, ty2 = sy+t/2;
+    ctx.fillStyle = '#124d1c';
+    ctx.beginPath(); ctx.moveTo(tx2,sy+4); ctx.lineTo(tx2-8,sy+t-6); ctx.lineTo(tx2+8,sy+t-6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#0d3d14';
+    ctx.beginPath(); ctx.moveTo(tx2,sy+8); ctx.lineTo(tx2-6,sy+t-3); ctx.lineTo(tx2+6,sy+t-3); ctx.closePath(); ctx.fill();
+    // trunk
+    ctx.fillStyle = '#3a2010'; ctx.fillRect(tx2-2,sy+t-6,4,6);
+  },
+  [T.WATER]: (ctx,sx,sy,t,now) => {
+    ctx.fillStyle = '#050e2a'; ctx.fillRect(sx,sy,t,t);
+    const wave = Math.sin(now/800 + sx*0.3 + sy*0.2);
+    ctx.strokeStyle = `rgba(0,120,255,${0.25+0.15*wave})`; ctx.lineWidth = 1.5;
+    ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(sx+2,sy+t/2+wave*2); ctx.lineTo(sx+t-2,sy+t/2-wave*2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx+4,sy+t/2+6+wave*1.5); ctx.lineTo(sx+t-4,sy+t/2+6-wave*1.5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(0,80,200,0.3)'; ctx.lineWidth = 0.5;
+    ctx.strokeRect(sx+0.5,sy+0.5,t-1,t-1);
+  },
+  [T.CAVE]: (ctx,sx,sy,t) => {
+    ctx.fillStyle = '#12080e'; ctx.fillRect(sx,sy,t,t);
+    ctx.strokeStyle = '#2a0a1e'; ctx.lineWidth = 0.5;
+    ctx.strokeRect(sx+0.5,sy+0.5,t-1,t-1);
+    // stalactites
+    ctx.fillStyle = '#2a1020';
+    for(let i=0;i<3;i++){
+      const bx = sx+5+i*9;
+      ctx.beginPath(); ctx.moveTo(bx,sy+1); ctx.lineTo(bx-3,sy+10); ctx.lineTo(bx+3,sy+10); ctx.closePath(); ctx.fill();
+    }
+    // rocks
+    ctx.fillStyle = '#3a1830';
+    ctx.beginPath(); ctx.arc(sx+t/2,sy+t*0.7,4,0,Math.PI*2); ctx.fill();
+  },
+  [T.TOWN]: (ctx,sx,sy,t) => {
+    // Luminous teal/cyan town tiles
+    ctx.fillStyle = '#001a2e'; ctx.fillRect(sx,sy,t,t);
+    // Bright glowing floor
+    const tGrad = ctx.createLinearGradient(sx,sy,sx+t,sy+t);
+    tGrad.addColorStop(0,'rgba(0,220,255,0.18)');
+    tGrad.addColorStop(0.5,'rgba(0,180,220,0.08)');
+    tGrad.addColorStop(1,'rgba(0,220,255,0.18)');
+    ctx.fillStyle = tGrad; ctx.fillRect(sx,sy,t,t);
+    // Bright grid lines
+    ctx.strokeStyle = 'rgba(0,245,255,0.45)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(sx,sy+t/2); ctx.lineTo(sx+t,sy+t/2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx+t/2,sy); ctx.lineTo(sx+t/2,sy+t); ctx.stroke();
+    // Outer glowing border
+    ctx.strokeStyle = 'rgba(0,245,255,0.6)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(sx+0.5,sy+0.5,t-1,t-1);
+    // Corner dots
+    ctx.fillStyle = 'rgba(0,245,255,0.7)';
+    ctx.beginPath(); ctx.arc(sx+3,sy+3,1.5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx+t-3,sy+3,1.5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx+3,sy+t-3,1.5,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx+t-3,sy+t-3,1.5,0,Math.PI*2); ctx.fill();
+  },
+  [T.WALL]: (ctx,sx,sy,t) => {
+    ctx.fillStyle = '#080810'; ctx.fillRect(sx,sy,t,t);
+    // brick pattern
+    const row2 = Math.floor((sy)/t)%2;
+    ctx.fillStyle = '#0f0f1e';
+    for(let bi=0;bi<2;bi++){
+      const bx = sx + (bi===0 ? 0 : t/2) + (row2*t/2);
+      ctx.fillRect(bx%t+sx, sy+(bi*t/2), t/2-1, t/2-1);
+    }
+  },
+};
+
+function owDraw() {
+  if (!owCtx) return;
+  const now = Date.now();
+  owCtx.clearRect(0, 0, owCW, owCH);
+  owCtx.imageSmoothingEnabled = false;
+
+  const camX = OW.px * TILE - owCW / 2 + TILE / 2;
+  const camY = OW.py * TILE - owCH / 2 + TILE / 2;
+
+  const startCol = Math.max(0, Math.floor(camX / TILE));
+  const startRow = Math.max(0, Math.floor(camY / TILE));
+  const endCol   = Math.min(OW_COLS - 1, startCol + Math.ceil(owCW / TILE) + 1);
+  const endRow   = Math.min(OW_ROWS - 1, startRow + Math.ceil(owCH / TILE) + 1);
+
+  for (let r = startRow; r <= endRow; r++) {
+    for (let c = startCol; c <= endCol; c++) {
+      const sx = Math.round(c * TILE - camX);
+      const sy = Math.round(r * TILE - camY);
+      const tid = RAW_MAP[r][c];
+      const revealed = OW.fog[r][c];
+
+      if (!revealed) {
+        // Check if adjacent to revealed tile for soft fog edge
+        const adj = [[0,-1],[0,1],[-1,0],[1,0]].some(([dc2,dr2]) => {
+          const nr2=r+dr2, nc2=c+dc2;
+          return nr2>=0&&nr2<OW_ROWS&&nc2>=0&&nc2<OW_COLS&&OW.fog[nr2][nc2];
+        });
+        owCtx.fillStyle = adj ? 'rgba(5,8,16,0.82)' : '#040710';
+        owCtx.fillRect(sx,sy,TILE,TILE);
+        continue;
+      }
+
+      // Draw crisp tile
+      const drawFn = TERRAIN_PATTERNS[tid];
+      if (drawFn) drawFn(owCtx, sx, sy, TILE, now);
+      else { owCtx.fillStyle='#111'; owCtx.fillRect(sx,sy,TILE,TILE); }
+      // Town glow pulse overlay
+      if (tid === T.TOWN) {
+        const tp = 0.08 + 0.06 * Math.sin(now/800 + sx*0.05 + sy*0.03);
+        owCtx.fillStyle = 'rgba(0,245,255,'+tp+')';
+        owCtx.fillRect(sx,sy,TILE,TILE);
+      }
+
+      // ── Item pickup ──
+      const ip = OW.items.find(i => i.col===c && i.row===r && !i.picked);
+      if (ip) {
+        const pulse = 0.75 + 0.25 * Math.sin(now / 350);
+        // glow circle
+        const grad = owCtx.createRadialGradient(sx+TILE/2,sy+TILE/2,2,sx+TILE/2,sy+TILE/2,12);
+        grad.addColorStop(0,`rgba(255,220,0,${0.5*pulse})`);
+        grad.addColorStop(1,'rgba(255,220,0,0)');
+        owCtx.fillStyle = grad;
+        owCtx.fillRect(sx,sy,TILE,TILE);
+        // diamond icon
+        owCtx.save();
+        owCtx.translate(sx+TILE/2, sy+TILE/2);
+        owCtx.rotate(Math.PI/4);
+        owCtx.fillStyle = `rgba(255,220,0,${pulse})`;
+        owCtx.fillRect(-5,-5,10,10);
+        owCtx.strokeStyle = '#fff8';
+        owCtx.lineWidth = 1;
+        owCtx.strokeRect(-5,-5,10,10);
+        owCtx.restore();
+      }
+
+      // ── Boss node ──
+      const bn = OW.bosses.find(b => b.col===c && b.row===r && !b.beaten);
+      if (bn) {
+        const pulse2 = 0.5 + 0.5 * Math.sin(now / 280 + bn.idx);
+        // danger circle
+        const grad2 = owCtx.createRadialGradient(sx+TILE/2,sy+TILE/2,3,sx+TILE/2,sy+TILE/2,14);
+        grad2.addColorStop(0,`rgba(255,34,68,${0.6*pulse2})`);
+        grad2.addColorStop(1,'rgba(255,34,68,0)');
+        owCtx.fillStyle = grad2;
+        owCtx.fillRect(sx,sy,TILE,TILE);
+        // skull icon (drawn)
+        const bx = sx+TILE/2, by = sy+TILE/2;
+        owCtx.fillStyle = `rgba(255,50,80,${0.85+0.15*pulse2})`;
+        owCtx.beginPath(); owCtx.arc(bx,by-1,7,0,Math.PI*2); owCtx.fill();
+        owCtx.fillStyle = '#ff2244';
+        owCtx.fillRect(bx-5,by+4,3,4); owCtx.fillRect(bx+2,by+4,3,4);
+        owCtx.fillStyle = '#050810';
+        owCtx.beginPath(); owCtx.arc(bx-2.5,by-2,2,0,Math.PI*2); owCtx.fill();
+        owCtx.beginPath(); owCtx.arc(bx+2.5,by-2,2,0,Math.PI*2); owCtx.fill();
+      }
+
+      // ── Beaten boss ──
+      const bb = OW.bosses.find(b => b.col===c && b.row===r && b.beaten);
+      if (bb) {
+        owCtx.globalAlpha = 0.45;
+        owCtx.fillStyle = '#00ff88';
+        owCtx.beginPath();
+        owCtx.arc(sx+TILE/2,sy+TILE/2,7,0,Math.PI*2); owCtx.fill();
+        owCtx.strokeStyle='#fff'; owCtx.lineWidth=1.5; owCtx.globalAlpha=0.6;
+        owCtx.beginPath(); owCtx.moveTo(sx+TILE/2-3,sy+TILE/2); owCtx.lineTo(sx+TILE/2,sy+TILE/2+4); owCtx.lineTo(sx+TILE/2+5,sy+TILE/2-4); owCtx.stroke();
+        owCtx.globalAlpha=1;
+      }
+    }
+  }
+
+  // ── Player ──
+  const px = Math.round(OW.px * TILE - camX);
+  const py = Math.round(OW.py * TILE - camY);
+  const t2 = Date.now() / 600;
+  // outer glow ring
+  const glowR = owCtx.createRadialGradient(px+TILE/2,py+TILE/2,4,px+TILE/2,py+TILE/2,18);
+  glowR.addColorStop(0,'rgba(0,245,255,0.35)');
+  glowR.addColorStop(1,'rgba(0,245,255,0)');
+  owCtx.fillStyle = glowR;
+  owCtx.fillRect(px,py,TILE,TILE);
+  // body circle
+  owCtx.fillStyle = '#00c8d8';
+  owCtx.beginPath(); owCtx.arc(px+TILE/2, py+TILE/2+2, 8, 0, Math.PI*2); owCtx.fill();
+  // head
+  owCtx.fillStyle = '#e8d0b0';
+  owCtx.beginPath(); owCtx.arc(px+TILE/2, py+TILE/2-5, 5, 0, Math.PI*2); owCtx.fill();
+  // eyes blink
+  owCtx.fillStyle = '#050810';
+  const blink = Math.sin(t2) > 0.92 ? 0.5 : 1.5;
+  owCtx.beginPath(); owCtx.arc(px+TILE/2-2,py+TILE/2-5,blink,0,Math.PI*2); owCtx.fill();
+  owCtx.beginPath(); owCtx.arc(px+TILE/2+2,py+TILE/2-5,blink,0,Math.PI*2); owCtx.fill();
+  // neon outline
+  owCtx.strokeStyle = 'rgba(0,245,255,0.9)';
+  owCtx.lineWidth = 1.5;
+  owCtx.beginPath(); owCtx.arc(px+TILE/2, py+TILE/2+2, 8, 0, Math.PI*2); owCtx.stroke();
+}
+
+function mmDraw() {
+  if (!mmCtx) return;
+  mmCtx.imageSmoothingEnabled = false;
+  mmCtx.clearRect(0, 0, 100, 80);
+  const MM_COLS = { [T.PATH]:'#2a3560',[T.GRASS]:'#1a6628',[T.FOREST]:'#0c3a14',
+    [T.WATER]:'#0a2a7a',[T.CAVE]:'#3a0e24',[T.TOWN]:'#005566',[T.WALL]:'#0a0a14' };
+  for (let r = 0; r < OW_ROWS; r++) {
+    for (let c = 0; c < OW_COLS; c++) {
+      const tid = RAW_MAP[r][c];
+      const rev = OW.fog[r][c];
+      mmCtx.fillStyle = rev ? (MM_COLS[tid]||'#111') : '#06080f';
+      mmCtx.fillRect(c*MINI_TW, r*MINI_TH, MINI_TW, MINI_TH);
+      if (rev) {
+        // item dot (yellow)
+        if (OW.items.find(i=>i.col===c&&i.row===r&&!i.picked)) {
+          mmCtx.fillStyle='#ffe600';
+          mmCtx.fillRect(c*MINI_TW+1,r*MINI_TH+1,MINI_TW-1,MINI_TH-1);
+        }
+        // boss dot (red) / beaten (green)
+        const bn = OW.bosses.find(b=>b.col===c&&b.row===r);
+        if (bn) {
+          mmCtx.fillStyle = bn.beaten ? '#00ff88' : '#ff2244';
+          mmCtx.fillRect(c*MINI_TW+1,r*MINI_TH+1,MINI_TW-1,MINI_TH-1);
+        }
+      }
+    }
+  }
+  // player dot (cyan, bright)
+  mmCtx.fillStyle = '#00f5ff';
+  mmCtx.beginPath();
+  mmCtx.arc(OW.px*MINI_TW+MINI_TW/2, OW.py*MINI_TH+MINI_TH/2, MINI_TW, 0, Math.PI*2);
+  mmCtx.fill();
+}
+
+// ── LOCATION NAME ──
+function owLocName(c, r) {
+  const tid = RAW_MAP[r][c];
+  if (TOWN_COLS.includes(c) && TOWN_ROWS.includes(r)) return 'TOWN SQUARE';
+  if (tid === T.CAVE)   return 'DARK CAVE';
+  if (tid === T.FOREST) return 'NEON FOREST';
+  if (tid === T.GRASS)  return 'WILD GRASS';
+  if (tid === T.WATER)  return 'WATER\'S EDGE';
+  if (tid === T.PATH)   return 'GRID PATH';
+  return 'NEON GRID';
+}
+
+// ── HUD UPDATE ──
+function owHudUpdate() {
+  if (!S.player) return;
+  document.getElementById('ow-hp').textContent   = 'HP: ' + S.player.currentHp + '/' + S.player.maxHp;
+  document.getElementById('ow-bat').textContent  = S.wonBattles + '/5';
+  // Update OW boss tracker rows
+  if (OW && OW.bosses) {
+    OW.bosses.forEach((b, i) => {
+      const el = document.getElementById('ow-boss-r' + i);
+      if (!el) return;
+      const icons = ['⚡ VOLT-X','🔥 INFERNO','👻 SPECTER','🧊 GLACIUS','🔮 PSICORE'];
+      const lvls  = ['Lv8','Lv12','Lv16','Lv20','Lv25'];
+      el.innerHTML = (b.beaten ? '✅' : '⬜') + ' ' + icons[i] + ' <span class="boss-lv">' + lvls[i] + '</span>';
+      el.classList.toggle('beaten', b.beaten);
+    });
+  }
+  document.getElementById('ow-lv').textContent   = S.player.level || 5;
+  document.getElementById('ow-steps').textContent= OW.steps;
+  document.getElementById('ow-loc').textContent  = owLocName(OW.px, OW.py);
+  // inventory
+  const inv = document.getElementById('ow-inv');
+  inv.innerHTML = '';
+  S.items.filter(i => i.count > 0).forEach(i => {
+    const d = document.createElement('div');
+    d.className = 'ow-inv-item';
+    const canUse = ['potion','super_potion','revive','antidote'].includes(i.id);
+    d.innerHTML =
+      '<span>' + i.emoji + ' ' + i.name + '</span>' +
+      '<span class="ow-inv-right">' +
+        '<span class="ow-inv-qty">×' + i.count + '</span>' +
+        (canUse ? '<button class="ow-use-btn" data-id="' + i.id + '">USE</button>' : '') +
+      '</span>';
+    inv.appendChild(d);
+  });
+  // Wire USE buttons
+  inv.querySelectorAll('.ow-use-btn').forEach(btn => {
+    btn.addEventListener('click', () => owUseItem(btn.dataset.id));
+  });
+}
+
+
+// ── USE ITEM OUTSIDE BATTLE ──
+function owUseItem(id) {
+  if (OW.inBattle) return; // safety guard
+  const it = S.items.find(i => i.id === id);
+  if (!it || it.count <= 0) return;
+  const p = S.player;
+
+  if (id === 'potion') {
+    if (p.currentHp >= p.maxHp) { owMsg('HP is already full!'); return; }
+    it.count--;
+    const h = Math.min(20, p.maxHp - p.currentHp);
+    p.currentHp += h;
+    owMsg(p.name + ' recovered ' + h + ' HP! (' + p.currentHp + '/' + p.maxHp + ')');
+  } else if (id === 'super_potion') {
+    if (p.currentHp >= p.maxHp) { owMsg('HP is already full!'); return; }
+    it.count--;
+    const h = Math.min(50, p.maxHp - p.currentHp);
+    p.currentHp += h;
+    owMsg(p.name + ' recovered ' + h + ' HP! (' + p.currentHp + '/' + p.maxHp + ')');
+  } else if (id === 'revive') {
+    if (p.currentHp >= p.maxHp) { owMsg('HP is already full!'); return; }
+    it.count--;
+    p.currentHp = p.maxHp;
+    owMsg(p.name + ' fully restored to ' + p.maxHp + ' HP!');
+  } else if (id === 'antidote') {
+    if (!p.status || !['BRN','PSN'].includes(p.status)) {
+      owMsg('No BRN or PSN status to cure!'); return;
+    }
+    it.count--;
+    const old = p.status;
+    p.status = null;
+    owMsg(p.name + ' cured of ' + old.toUpperCase() + '!');
+  } else if (id === 'ether') {
+    const needsPP = p.moves.some(m => MDB[m] && p.pp[m] < MDB[m].pp);
+    if (!needsPP) { owMsg('All PP is already full!'); return; }
+    it.count--;
+    p.moves.forEach(m => { if (MDB[m]) p.pp[m] = MDB[m].pp; });
+    owMsg('✨ Ether used! All PP restored!');
+  }
+  S.stats.items++;
+  owHudUpdate();
+}
+
+// ── MOVE PLAYER ──
+async function owMove(dc, dr) {
+  if (OW.moving || OW.pendingEncounter) return;
+  const nc = OW.px + dc;
+  const nr = OW.py + dr;
+  if (nc < 0 || nc >= OW_COLS || nr < 0 || nr >= OW_ROWS) return;
+  if (!WALKABLE.has(RAW_MAP[nr][nc])) {
+    owMsg('⛔ The path is blocked!');
+    return;
+  }
+
+  OW.moving = true;
+  OW.px = nc; OW.py = nr;
+  OW.steps++;
+  revealFog(OW.px, OW.py, 2);
+  owHudUpdate();
+
+  const tid = RAW_MAP[nr][nc];
+
+  // ── Item pickup ──
+  const ip = OW.items.find(i => i.col === nc && i.row === nr && !i.picked);
+  if (ip) {
+    ip.picked = true;
+    const existing = S.items.find(i => i.id === ip.item.id);
+    if (existing) existing.count += ip.item.count;
+    else S.items.push({...ip.item});
+    owMsg('✨ Found ' + ip.item.emoji + ' ' + ip.item.name + '!');
+    showItemPop(ip.item.emoji + ' ' + ip.item.name);
+    // Skill shards
+    if (ip.item.id === 'skill_shard_atk' && S.player) { S.player.atk += 5; owMsg('⚔️ ATK +5!'); }
+    if (ip.item.id === 'skill_shard_def' && S.player) { S.player.def += 5; owMsg('🛡️ DEF +5!'); }
+    if (ip.item.id === 'skill_shard_spd' && S.player) { S.player.spd += 5; owMsg('💨 SPD +5!'); }
+    owHudUpdate();
+  }
+
+  // ── Boss node ──
+  const bn = OW.bosses.find(b => b.col === nc && b.row === nr && !b.beaten);
+  if (bn) {
+    owMsg('⚠️ DANGER ZONE! Boss encounter!');
+    OW.pendingEncounter = true;
+    OW.battleSource = 'boss';
+    OW.bossIdx = bn.idx;
+    await wait(600);
+    flashEncounter(() => startOwBattle('boss', bn.idx));
+    OW.moving = false;
+    return;
+  }
+
+  // ── Random encounter ──
+  const rate = ENCOUNTER_RATE[tid] || 0;
+  if (rate && Math.random() < rate) {
+    owMsg('❗ Wild Pokémon appeared!');
+    OW.pendingEncounter = true;
+    OW.battleSource = 'wild';
+    await wait(300);
+    flashEncounter(() => startOwBattle('wild', null));
+    OW.moving = false;
+    return;
+  }
+
+  // ── Town / Pokécenter auto-message ──
+  if (TOWN_COLS.includes(nc) && TOWN_ROWS.includes(nr)) {
+    // Reset heal availability when entering town from outside
+    const wasInTown = TOWN_COLS.includes(OW.px - dc) && TOWN_ROWS.includes(OW.py - dr);
+    if (!wasInTown) OW.healUsed = false;
+    owMsg('🏠 Town Square — visit the Pokécenter to heal!');
+  } else if (tid === T.GRASS) {
+    owMsg('🌿 Wild grass rustles...');
+  } else if (tid === T.FOREST) {
+    owMsg('🌲 The neon forest is dense...');
+  } else if (tid === T.CAVE) {
+    owMsg('⛏ Echoes in the cave...');
+  } else {
+    owMsg('');
+  }
+
+  OW.moving = false;
+}
+
+function showItemPop(text) {
+  const wrap = document.getElementById('ow-canvas-wrap');
+  const div = document.createElement('div');
+  div.className = 'item-pop';
+  div.textContent = '+ ' + text;
+  div.style.left = '50%';
+  div.style.top  = '40%';
+  div.style.transform = 'translateX(-50%)';
+  wrap.appendChild(div);
+  setTimeout(() => div.remove(), 1300);
+}
+
+function flashEncounter(cb) {
+  const wrap = document.getElementById('ow-canvas-wrap');
+  const div = document.createElement('div');
+  div.className = 'enc-overlay';
+  wrap.appendChild(div);
+  setTimeout(() => { div.remove(); cb(); }, 650);
+}
+
+function flashHeal() {
+  const wrap = document.getElementById('ow-canvas-wrap');
+  const div = document.createElement('div');
+  div.className = 'heal-overlay';
+  wrap.appendChild(div);
+  setTimeout(() => div.remove(), 1300);
+}
+
+// ── BATTLE LAUNCH FROM OVERWORLD ──
+function startOwBattle(source, bossIdx) {
+  OW.battleSource  = source;
+  OW.bossIdx       = bossIdx;
+  OW.returnFromBattle = true;
+  OW.pendingEncounter = false;
+
+  // Reset battle state but keep player + items
+  const savedPlayer = S.player;
+  const savedItems  = S.items;
+  const savedWon    = S.wonBattles;
+  resetState();
+  S.player     = savedPlayer;
+  S.items      = savedItems;
+  S.wonBattles = savedWon;
+  S.busy = false;
+
+  showScreen('battle');
+  updateSprites();
+  updateHUD('player');
+  updateHUD('enemy');
+
+  if (source === 'boss') {
+    setTimeout(() => startBoss(bossIdx), 400);
+  } else {
+    setTimeout(startWild, 400);
+  }
+}
+
+// ── BOSS ENCOUNTER ──
+function startBoss(idx) {
+  const BOSSES = [
+    {id:20,name:'VOLT-X',    emoji:'⚡',type:'electric',hp:68,atk:55,def:44,spd:70,moves:['Thunder Storm','Lightning Shock','Thunder Wave','Quick Attack'],level:8},
+    {id:21,name:'INFERNO',   emoji:'🔥',type:'fire',    hp:75,atk:58,def:52,spd:60,moves:['Fire Storm','Ember','Scratch','Smokescreen'],level:12},
+    {id:22,name:'SPECTER',   emoji:'👻',type:'ghost',   hp:80,atk:62,def:45,spd:80,moves:['Shadow Ball','Confuse Ray','Arsenic Fog','Bite'],level:16},
+    {id:23,name:'GLACIUS',   emoji:'🧊',type:'water',   hp:88,atk:60,def:68,spd:46,moves:['Ice Beam','Water Gun','Withdraw','Blizzard'],level:20},
+    {id:24,name:'PSICORE',   emoji:'🔮',type:'psychic', hp:95,atk:65,def:55,spd:68,moves:['Psybeam','Confusion','Hypnosis','Psychic Knife'],level:25},
+  ];
+  const boss = BOSSES[idx] || BOSSES[0];
+  S.enemy = makePoke(boss, boss.level);
+  S.enemy.isBoss = true;
+  updateSprites();
+  updateHUD('enemy');
+  setMsg('⚠️ BOSS: ' + boss.name + ' appeared!', 1500).then(showAct);
+}
+
+// ── RETURN TO OVERWORLD AFTER BATTLE ──
+// Called from endGame / doFaint when OW mode is active
+function returnToOverworld(result) {
+  OW.pendingEncounter = false;
+  OW.moving = false;
+
+  if (OW.battleSource === 'boss' && result === 'win' && OW.bossIdx !== null) {
+    const b = OW.bosses.find(b2 => b2.idx === OW.bossIdx);
+    if (b) b.beaten = true;
+    S.wonBattles = OW.bosses.filter(b2 => b2.beaten).length;
+  }
+
+  // Check win condition
+  if (OW.bosses.every(b => b.beaten)) {
+    // All 5 bosses defeated — show victory screen directly
+    OW.returnFromBattle = false;
+    endGame('win');
+    return;
+  }
+
+  // Clear battle-only conditions before rendering the OW HUD
+  if (S.player) {
+    S.player.status  = null;
+    S.player.confused = false;
+    S.player.sleepTurns = 0;
+    S.player.sleepMax   = 0;
+    S.player.mods = {atk:0, def:0, spd:0, acc:0};
+  }
+
+  showScreen('overworld');
+  owHudUpdate();
+
+  if (result === 'win') {
+    owMsg('🏆 Victory! You returned to the Neon Grid.');
+  } else if (result === 'ran') {
+    owMsg('🏃 Got away safely! HP preserved.');
+  } else {
+    // Lose: revive at 50% HP
+    S.player.currentHp = Math.max(1, Math.floor(S.player.maxHp / 2));
+    owMsg('💀 You were defeated... revived with half HP.');
+    flashHeal();
+  }
+  owHudUpdate();
+}
+
+// ── POKÉCENTER HEAL ──
+document.getElementById('ow-heal-btn').onclick = function() {
+  if (!(TOWN_COLS.includes(OW.px) && TOWN_ROWS.includes(OW.py))) {
+    owMsg('⚕ You must be in the Town Square to use the Pokécenter!');
+    return;
+  }
+  if (OW.healUsed) {
+    owMsg('⚕ The Pokécenter has already been used this visit.');
+    return;
+  }
+  OW.healUsed = true;
+  S.player.currentHp = S.player.maxHp;
+  S.player.status = null;
+  S.player.confused = false;
+  S.player.sleepTurns = 0;
+  S.player.sleepMax = 0;
+  // Restore all PP at Pokécenter
+  S.player.moves.forEach(m => { if (MDB[m]) S.player.pp[m] = MDB[m].pp; });
+  flashHeal();
+  owMsg('💚 ' + S.player.name + ' was fully healed, PP restored and all status cured!');
+  owHudUpdate();
+};
+
+// ── MENU BUTTON ──
+document.getElementById('ow-menu-btn').onclick = function() {
+  showScreen('title');
+};
+
+// ── MESSAGE ──
+function owMsg(txt) {
+  const el = document.getElementById('ow-msg');
+  if (el) el.textContent = txt ? '► ' + txt : '';
+}
+
+// ── RENDER LOOP ──
+let _owRaf;
+function owLoop() {
+  owDraw();
+  mmDraw();
+  _owRaf = requestAnimationFrame(owLoop);
+}
+function owStopLoop() {
+  if (_owRaf) { cancelAnimationFrame(_owRaf); _owRaf = null; }
+}
+
+// ── D-PAD BUTTONS ──
+document.getElementById('dp-u').addEventListener('click', () => owMove(0, -1));
+document.getElementById('dp-d').addEventListener('click', () => owMove(0,  1));
+document.getElementById('dp-l').addEventListener('click', () => owMove(-1, 0));
+document.getElementById('dp-r').addEventListener('click', () => owMove( 1, 0));
+
+// ── KEYBOARD ──
+const _owKeys = new Set();
+document.addEventListener('keydown', e => {
+  if (S.screen !== 'overworld') return;
+  const k = e.key;
+  if (_owKeys.has(k)) return;
+  _owKeys.add(k);
+  if (k === 'ArrowUp'    || k === 'w' || k === 'W') owMove(0, -1);
+  if (k === 'ArrowDown'  || k === 's' || k === 'S') owMove(0,  1);
+  if (k === 'ArrowLeft'  || k === 'a' || k === 'A') owMove(-1, 0);
+  if (k === 'ArrowRight' || k === 'd' || k === 'D') owMove( 1, 0);
+});
+document.addEventListener('keyup', e => _owKeys.delete(e.key));
+
+// ── SHOW OVERWORLD (hook) ──
+function enterOverworld() {
+  OW.started = true;
+  owSetupCanvas(); // always re-setup to handle DPR & size
+  owHudUpdate();
+  if (_owRaf) cancelAnimationFrame(_owRaf);
+  _owRaf = null;
+  owLoop();
+}
+
+</script>
+</body>
+</html>
